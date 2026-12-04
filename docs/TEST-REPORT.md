@@ -22,6 +22,8 @@ Ngày chạy 04/12/2026, giờ Việt Nam. Windows, Node.js 24.15.0. `npm run ch
 
 Tổng 15 ca API đạt, 0 ca lỗi. TC15 là phép đo một lượt trong tiến trình, không bao gồm HTTP mạng ngoài, render hay tải đồng thời production.
 
+Kiểm lại ngày 05/12/2026 trên Windows, Node.js 24.15.0. `npm run check` thành công và TC01–TC15 đạt 15/15. Xem [log kiểm lại](evidence/2026-12-05-api.txt). Các kết quả giao diện dưới đây ghi theo ngày kiểm ban đầu.
+
 ## Kiểm tra giao diện ngày 04/12/2026
 
 Môi trường Chromium trong Codex, Windows, loopback, màn hình desktop, dữ liệu demo hư cấu. Ảnh sau khi thử lưu và thoát ở [evidence/2026-12-04-demo.jpg](evidence/2026-12-04-demo.jpg).

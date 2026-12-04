@@ -28,10 +28,22 @@ Ngày chốt kế hoạch gốc 04/12/2026, giờ Việt Nam. Phân bổ công v
 | 4 · 25–31/12 | W4.1–3, 11 giờ | Tự nghiệm thu, kiểm tra truy cập, hoàn thiện báo cáo, diễn tập | Chưa đến mốc. Có gói ứng viên, chưa có nghiệm thu ngày thi. |
 | Ngày thi | Theo lịch học phần | Xác nhận repo/tag người chấm mở được, nộp hồ sơ, thuyết trình và demo | Chờ lịch và kênh nộp chính thức |
 
+## Điều chỉnh ngày 05/12/2026
+
+Buổi thi được thông báo vào thứ Bảy 12/12/2026. Bảng bốn tuần phía trên là kế hoạch gốc ngày 04/12. Hạn thi rơi vào đầu tuần 2 của lịch gốc, nên phần nghiệm thu, diễn tập và bàn giao được kéo lên trước 12/12. Các ca mở được xếp theo mức ảnh hưởng đến demo và ghi kết quả theo ngày thực hiện. Chưa có giờ, địa điểm hoặc kênh nộp cụ thể trong thông tin nhận được.
+
+| Mốc | Ưu tiên và thời lượng dự kiến | Phụ thuộc | Kết quả hoặc điều kiện chốt |
+|---|---|---|---|
+| 05/12 | Rà repo, kiểm lại mã và chuẩn bị hồ sơ | Có bản ứng viên | Repo cũ đã nhận mã. `check` đạt, 15/15 ca API đạt. |
+| 06–08/12 | Rà demo và sửa lỗi ảnh hưởng luồng chính, 3 giờ | Mở được bản GitHub | Dự kiến kiểm đăng nhập, thêm/sửa, tải lại, thoát và dự phòng offline. |
+| 09–10/12 | Đọc lại mã và diễn tập có bấm giờ, 3 giờ | Có demo chạy | Dự kiến trả lời về Worker, revision, WBS và kết quả kiểm thử. |
+| 11/12 | Đối chiếu bốn mục nộp và dành giờ dự phòng, 2 giờ | Đã chạy qua demo | Dự kiến mở PDF, slide, link commit và README trước khi chốt. |
+| 12/12 | Nộp, thuyết trình, demo và hỏi đáp | Hướng dẫn thi của học phần | Thực hiện theo giờ và kênh nộp của giảng viên. |
+
 ## Cách quản lý cá nhân
 
 - Đầu tuần chọn tối đa hai hạng mục đang làm. Đánh dấu dự kiến, đang làm, chờ kiểm tra hoặc đạt theo bằng chứng. Nếu chưa biết thời lượng thực tế, để trống đến khi ghi nhận.
 - Cuối tuần đối chiếu mục tiêu, ghi ngày, giờ đã dùng nếu có, kết quả test, commit và việc chuyển tuần. Thêm dòng vào LOG, giữ bảng kế hoạch gốc trong lịch sử Git.
 - Thay đổi phạm vi lấy từ lỗi, phản hồi hoặc ràng buộc kỹ thuật. Ghi tác động đến story, thời gian, dữ liệu và ca thử. Ưu tiên sửa tiêu chí Must trước khi nhận thêm tính năng.
 - Mời một người dùng thử 3 thao tác trên dữ liệu hư cấu: mở cây, tìm tên và hiểu thông báo xóa. Ghi ngày, vai trò, nhận xét và cách xử lý vào LOG. Hiện chưa có biên bản phản hồi độc lập cho học phần.
-- Điều kiện chốt: test tự động chạy lại đạt, ca UI cốt lõi được diễn tập, repo mở cho người chấm, không có bí mật trong Git và phiên bản trình bày được đánh tag.
+- Điều kiện chốt gồm test tự động đạt, ca UI cốt lõi được diễn tập, repo mở được cho người chấm, Git không chứa bí mật và phiên bản trình bày có link commit hoặc tag xác định được.

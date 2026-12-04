@@ -1,0 +1,46 @@
+05/12/2026 (giờ Việt Nam). Kiểm lại bản ứng viên v1.0.0-rc.1 trên Windows.
+Node.js v24.15.0
+
+> npm run check
+
+> nep-nha@1.0.0 check
+> node --check web/app.js && node --check worker/index.mjs && npm run build && node --check dist/server/index.js
+
+
+> nep-nha@1.0.0 build
+> node scripts/build.mjs
+
+
+> npm test
+
+> nep-nha@1.0.0 test
+> npm run build && node --test test/api.test.mjs
+
+
+> nep-nha@1.0.0 build
+> node scripts/build.mjs
+
+✔ TC01 — trang và tài nguyên font được phục vụ (27.4486ms)
+✔ TC02 — khách đọc cây trống hoặc chung, không có quyền sửa (13.3706ms)
+✔ TC03 — sai mật khẩu trả 401, không cấp cookie (4.937ms)
+✔ TC04 — mật khẩu đúng cấp phiên có cờ bảo vệ (4.9702ms)
+✔ TC05 — khách gửi PUT bị từ chối (3.7661ms)
+✔ TC06 — yêu cầu ghi khác origin bị từ chối (3.6234ms)
+✔ TC07 — tạo gốc, thêm người và sửa tên qua nhiều lần lưu (4.1218ms)
+✔ TC08 — phiên bản cũ trả 409 và giữ dữ liệu mới (4.6819ms)
+✔ TC09 — từ chối ID trùng, cha thiếu, hai gốc và nhánh có vòng (5.9484ms)
+✔ TC10 — xóa nhánh đầy đủ được lưu, xóa cha bỏ sót con bị từ chối (4.7318ms)
+✔ TC11 — thoát quản lý thu hồi phiên (3.6708ms)
+✔ TC12 — phiên hết hạn mất quyền ghi (3.8415ms)
+✔ TC13 — giới hạn lần đăng nhập và phục hồi khi hết cửa sổ (6.1563ms)
+✔ TC14 — kiểm tra giới hạn khối dữ liệu và nội dung sai (4.6379ms)
+✔ TC15 — bộ dữ liệu tổng hợp 500 người đọc và ghi đúng (6.3402ms)
+ℹ Một lần PUT và GET trong tiến trình, SQLite bộ nhớ, 500 người: 2.9 ms.
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.5222

@@ -1,10 +1,10 @@
 # Kịch bản thuyết trình và demo
 
-Cập nhật 04/12/2026. Bản chạy dùng dữ liệu hư cấu. Tổng thời lượng minh họa 7–8 phút, điều chỉnh theo thông báo thi.
+Cập nhật 05/12/2026. Buổi thi thứ Bảy 12/12/2026. Bản chạy dùng dữ liệu hư cấu. Dành 7–8 phút cho một lần diễn tập để có số đo tham khảo, rồi điều chỉnh theo thời lượng thi chính thức.
 
 ## Chuẩn bị
 
-1. Mở đúng tag ứng viên hoặc tag nộp đã cập nhật. Chạy `npm run check` và `npm test`.
+1. Clone `https://github.com/Fucxuan16/Gia-ph-.git` hoặc tải ZIP từ link commit đã nộp. Dùng Node.js 22.13 trở lên, mở terminal trong thư mục dự án và chạy `npm run check` rồi `npm test`.
 2. Chạy `npm run demo`, mở đúng URL in ra và giữ terminal để xem mật khẩu ngẫu nhiên. Có thể dùng `npm run demo -- 8789` nếu cổng mặc định bận.
 3. Mở hai hồ sơ trình duyệt hoặc một cửa sổ ẩn danh. Hai tab thường có thể cùng dùng cookie. Khởi động lại demo giữa các lượt tập nếu muốn dữ liệu về trạng thái đầu.
 

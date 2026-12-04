@@ -4,7 +4,7 @@ Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia ph�
 
 ## Bản học phần v1.0.0-rc.1
 
-Cập nhật 04/12/2026. Dùng Node.js 22.13 trở lên, khuyến nghị Node 24. Ba lệnh sau dùng thư viện chuẩn của Node, không cần cài dependency và không cần tài khoản cloud.
+Cập nhật hồ sơ ngày 05/12/2026 cho buổi thi thứ Bảy 12/12/2026. Dùng Node.js 22.13 trở lên, khuyến nghị Node 24. Ba lệnh sau dùng thư viện chuẩn của Node, không cần cài dependency và không cần tài khoản cloud.
 
 ```sh
 npm run check
@@ -22,7 +22,7 @@ Mở đúng địa chỉ loopback mà terminal in ra và lấy mật khẩu demo
 | Rủi ro, kiểm thử và bằng chứng | [RISKS](docs/RISKS.md), [TEST-REPORT](docs/TEST-REPORT.md), [evidence](docs/evidence/) |
 | Kịch bản thi và câu hỏi thường gặp | [DEMO](docs/DEMO.md) |
 
-Gói bàn giao gồm Git bundle để giữ lịch sử, ZIP để đọc mã nhanh, báo cáo và slide. Nếu đưa lên GitHub, hãy clone bundle trước rồi push lịch sử cùng tag. Cấp quyền xem cho người chấm theo kênh nộp học phần. Các mã commit nguyên mẫu ánh xạ sang mã trong bản sao bàn giao tại [LOG](docs/LOG.md).
+Kho nộp là [Fucxuan16/Gia-ph-](https://github.com/Fucxuan16/Gia-ph-). Chép link commit chốt khi gửi bài để người chấm mở đúng mã và hồ sơ. Báo cáo cá nhân và slide được nộp qua kênh học phần. Git bundle lưu tag ứng viên `v1.0.0-rc.1`. Danh sách bàn giao và lệnh chạy nằm trong [RELEASE](docs/RELEASE.md) và [DEMO](docs/DEMO.md).
 
 ## Thư mục dự án
 
@@ -38,10 +38,6 @@ Nep-Nha-Project/
 ├── package-lock.json  Phiên bản thư viện dùng với npm ci
 └── wrangler.jsonc     Cấu hình Cloudflare Workers và D1
 ```
-
-## Đưa mã nguồn lên GitHub
-
-Tạo một repository rồi tải các tệp và thư mục bên trong `Nep-Nha-Project` lên thư mục gốc của repository. `README.md` và `package.json` nên nằm ngay ở thư mục gốc. Giữ cả `.gitignore` khi đưa dự án lên GitHub. GitHub lưu mã nguồn, còn Cloudflare Workers và D1 chạy website có dữ liệu dùng chung.
 
 ## Chạy trên máy
 

@@ -15,10 +15,21 @@ Ngày 04/12/2026. Bản ứng viên học phần **v1.0.0-rc.1**. Đây là tự
 
 Nguyên mẫu trực tuyến kiểm tra theo thông tin triển khai: [Nếp Nhà](https://nep-nha-gia-pha-2m7q.mellowmoth14.chatgpt.site). Dùng bản localhost khi trình diễn dữ liệu hư cấu hoặc khi thử ghi.
 
+## Gói nộp thứ Bảy 12/12/2026
+
+| Sản phẩm | Mục cần gửi |
+|---|---|
+| Báo cáo cá nhân | PDF có 21 trang nội dung, ngoài bìa và mục lục |
+| Mã nguồn và hồ sơ | Link commit chốt trong [repo Gia-ph-](https://github.com/Fucxuan16/Gia-ph-), có mã nguồn, `docs/`, nhật ký và bằng chứng |
+| Thuyết trình | Bản PowerPoint 10 slide có ghi chú và tình huống demo |
+| Demo | Dùng [DEMO](DEMO.md) hoặc phần chạy nhanh trong [README](../README.md) |
+
+Repo GitHub lưu mã và hồ sơ kỹ thuật. Gửi trực tiếp báo cáo cá nhân và slide qua kênh do học phần thông báo. Giờ thi, kênh nộp và thời lượng chính thức theo thông báo của học phần.
+
 ## Nhận và chạy gói nộp
 
-1. Clone `nep-nha-cuoi-ky.bundle` để giữ lịch sử. ZIP nguồn phù hợp đọc và chạy nhưng không thay lịch sử.
-2. Checkout `v1.0.0-rc.1`. Chạy `npm run check`, `npm test` rồi `npm run demo`. Lấy mật khẩu ngẫu nhiên của lần chạy từ terminal.
-3. Trước ngày thi, xác nhận người chấm mở được repo, chạy lại demo, ghi kết quả có ngày và đánh tag mới nếu thực tế có sửa.
+1. Clone repo `Fucxuan16/Gia-ph-` và checkout commit trong link nộp. Tag `v1.0.0-rc.1` có sẵn trong gói Git bundle ứng viên khi cần đối chiếu.
+2. Dùng Node.js 22.13 trở lên. Chạy `npm run check`, `npm test` rồi `npm run demo`. Mở URL và lấy mật khẩu ngẫu nhiên của lần chạy từ terminal.
+3. Trước ngày thi, rà bìa và slide, kiểm tra link GitHub, diễn tập luồng chính và ghi kết quả theo ngày thực hiện.
 
 Tồn đọng gồm dữ liệu nhiều cây, nhiều quan hệ cha mẹ, lịch sử sửa theo người, báo cáo tải cloud và phép thử trên thiết bị thật. Xem kịch bản DEMO và bảng SOURCES cho nguồn, thư viện và phần hỗ trợ AI.
