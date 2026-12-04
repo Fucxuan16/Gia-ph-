@@ -5,15 +5,16 @@ Ngày 04/12/2026. Bản ứng viên học phần **v1.0.0-rc.1**. Đây là tự
 | Hạng mục | Bằng chứng | Tình trạng |
 |---|---|---|
 | Khách xem chung và tìm không dấu | TC02, UI01–02 | Đạt ở bản demo |
+| Tra quan hệ và xem riêng một nhánh | TC16–TC20, UI07–UI09 | Đạt ở bản demo desktop ngày 05/12 |
 | Mở khóa, bảo vệ quyền và thoát | TC03–06, TC11–13, UI03, UI06 | Đạt ở bản demo |
 | Thêm, sửa, quản lý quan hệ | TC07, TC09, UI04 | Đạt ở bản demo |
 | Xóa nhánh | TC10, UI05 | API xác nhận dữ liệu xóa, UI kiểm nhánh hủy. Còn ca xác nhận xóa trên UI. |
 | Lưu cùng revision | TC08 | Đạt ở API |
 | Build và demo ngoại tuyến | README, log API, ảnh demo | Đạt trên Windows và Node 24 |
-| Bản triển khai nguyên mẫu | Site v4, nền tảng báo active ngày 04/12, liên kết bên dưới | Có bản chạy công khai cho nguyên mẫu |
+| Bản trực tuyến | Sites v5, nguồn `8a5f9f0`, triển khai thành công ngày 05/12 | Có bản xem công khai. Demo ghi dùng localhost. |
 | Tải/đa thiết bị và quyền repo người chấm | Lịch PLAN tuần 2–4, kênh nộp học phần | Chưa đủ bằng chứng hoặc chờ xác nhận |
 
-Nguyên mẫu trực tuyến kiểm tra theo thông tin triển khai: [Nếp Nhà](https://nep-nha-gia-pha-2m7q.mellowmoth14.chatgpt.site). Dùng bản localhost khi trình diễn dữ liệu hư cấu hoặc khi thử ghi.
+Mở [Nếp Nhà trực tuyến](https://nep-nha-gia-pha-2m7q.mellowmoth14.chatgpt.site) để xem cây. Dùng bản localhost khi trình diễn dữ liệu hư cấu hoặc khi thử ghi.
 
 ## Gói nộp thứ Bảy 12/12/2026
 

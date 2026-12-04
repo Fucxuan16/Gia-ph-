@@ -137,6 +137,19 @@ input::placeholder { color: #65776b; opacity: 1; }
 .result-name { color: var(--ink); font-size: .875rem; font-weight: 650; }
 .result-meta, .no-results { font-size: .8125rem; color: var(--muted); }
 .no-results { padding: 8px; }
+.chart-selection, .branch-view { display: flex; align-items: center; justify-content: space-between; gap: 8px 15px; padding: 8px 16px; border-top: 1px solid var(--stroke); font-size: .875rem; }
+.chart-selection strong, .branch-view span { overflow-wrap: anywhere; }
+.branch-view { background: #edf4ea; color: var(--green); }
+.chart-selection-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.chart-selection button, .branch-view button { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 38px; padding: 6px 10px; }
+.relationship-dialog { width: min(540px, calc(100% - 28px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.relationship-person { margin-bottom: 12px; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+.relationship-person strong { display: block; font-size: 1rem; color: var(--ink); }
+.relationship-results { display: grid; max-height: 145px; margin-top: 5px; border-block: 1px solid var(--stroke); }
+.relationship-result { padding: 12px 14px; margin-top: 12px; border: 1px solid var(--stroke); border-radius: 9px; background: #f3f7f0; font-size: .9375rem; overflow-wrap: anywhere; }
+.relationship-result h3 { color: var(--green); font-size: 1rem; margin-bottom: 4px; }
+.relationship-paths { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 8px; }
+.relationship-paths ol { margin: 0; padding-left: 22px; flex: 1 1 170px; font-size: .875rem; }
 
 .chart-body { position: relative; height: 365px; isolation: isolate; border-block: 1px solid #e8ede3; background: radial-gradient(circle, #dce5d8 1px, transparent 1.15px) 1px 1px / 19px 19px, #fafbf7; }
 .tree-viewport { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #bbcbb9 transparent; cursor: grab; }
@@ -210,5 +223,6 @@ input::placeholder { color: #65776b; opacity: 1; }
   .chart-top { align-items: stretch; flex-direction: column; gap: 9px; padding: 13px; }
   .chart-search { width: 100%; }
   .chart-body { height: 350px; }
-  #person-name, .chart-search input, .menu-search input { font-size: 1rem; }
+  .chart-selection { align-items: flex-start; flex-direction: column; }
+  #person-name, .chart-search input, .menu-search input, #relationship-search { font-size: 1rem; }
 }

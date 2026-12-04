@@ -52,6 +52,8 @@ Duyệt từ gốc để kiểm tra mọi nút đều liên thông. Kết hợp 
 1. `refreshTree()` gọi GET. `applySnapshot()` đưa dữ liệu vào `indexMembers()`, sau đó `layoutTree()` tính các tầng và vị trí. `drawConnections()` dựng đường nối SVG. `matchingPeople()` chuẩn hóa dấu để lọc tên.
 2. `saveMember()` tạo snapshot, giữ ID khi sửa và gửi qua `persistTree()`. `updateTree()` kiểm origin, session, JSON và `validateTree()`. SQL chỉ UPDATE khi revision trong D1 khớp. Nếu không tác động một dòng, trả 409.
 3. `askToDelete()` và `removeSelectedBranch()` xác định hậu duệ, hiện số người, rồi chỉ gửi sau xác nhận. Ở tầng Worker, snapshot xóa thiếu hậu duệ bị kiểm tra lại theo quy tắc cha/mẹ hợp lệ.
+4. `findRelationship()` trong `web/kinship.js` lần theo `parentId` từ mỗi người rồi chọn tổ tiên đầu tiên xuất hiện ở cả hai đường. Mỗi lần tra tốn thời gian và bộ nhớ tỷ lệ với tổng độ sâu của hai đường. Trình duyệt dùng snapshot đã đọc nên thao tác này không phát sinh API ghi.
+5. `layoutTree()` dùng người đầu nhánh làm gốc hiển thị tạm, vẫn giữ số đời của cây đầy đủ. Tìm tên dùng chỉ mục toàn cây. Nếu kết quả nằm ngoài nhánh, giao diện mở lại toàn cây và đưa kết quả vào tầm nhìn.
 
 ## Quy ước cấu hình và Git
 

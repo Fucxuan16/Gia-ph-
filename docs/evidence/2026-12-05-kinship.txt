@@ -1,0 +1,56 @@
+05/12/2026, giờ Việt Nam. Windows, Node.js 24.15.0. Dữ liệu hư cấu.
+
+> npm run check
+
+> nep-nha@1.0.0 check
+> node --check web/app.js && node --check web/kinship.js && node --check worker/index.mjs && npm run build && node --check dist/server/index.js
+
+
+> nep-nha@1.0.0 build
+> node scripts/build.mjs
+
+
+> npm test
+
+> nep-nha@1.0.0 test
+> npm run build && node --test
+
+
+> nep-nha@1.0.0 build
+> node scripts/build.mjs
+
+✔ TC01 — trang và tài nguyên font được phục vụ (32.1441ms)
+✔ TC02 — khách đọc cây trống hoặc chung, không có quyền sửa (17.3682ms)
+✔ TC03 — sai mật khẩu trả 401, không cấp cookie (3.9647ms)
+✔ TC04 — mật khẩu đúng cấp phiên có cờ bảo vệ (4.0384ms)
+✔ TC05 — khách gửi PUT bị từ chối (3.5409ms)
+✔ TC06 — yêu cầu ghi khác origin bị từ chối (3.1999ms)
+✔ TC07 — tạo gốc, thêm người và sửa tên qua nhiều lần lưu (6.4512ms)
+✔ TC08 — phiên bản cũ trả 409 và giữ dữ liệu mới (4.5826ms)
+✔ TC09 — từ chối ID trùng, cha thiếu, hai gốc và nhánh có vòng (5.7066ms)
+✔ TC10 — xóa nhánh đầy đủ được lưu, xóa cha bỏ sót con bị từ chối (5.9067ms)
+✔ TC11 — thoát quản lý thu hồi phiên (5.3653ms)
+✔ TC12 — phiên hết hạn mất quyền ghi (4.2836ms)
+✔ TC13 — giới hạn lần đăng nhập và phục hồi khi hết cửa sổ (7.6106ms)
+✔ TC14 — kiểm tra giới hạn khối dữ liệu và nội dung sai (5.2199ms)
+✔ TC15 — bộ dữ liệu tổng hợp 500 người đọc và ghi đúng (6.7395ms)
+ℹ Một lần PUT và GET trong tiến trình, SQLite bộ nhớ, 500 người: 3.0 ms.
+✔ TC16 — tìm tổ tiên chung gần nhất của hai người khác nhánh (2.6576ms)
+✔ TC17 — hai người cùng cha hoặc mẹ trả về cùng một gốc gần (0.1615ms)
+✔ TC18 — xác định quan hệ trực hệ theo cả hai thứ tự chọn (0.7568ms)
+✔ TC19 — từ chối cùng người, ID thiếu, vòng và hai cây rời nhau (0.1665ms)
+✔ TC20 — nhánh gồm người đầu nhánh và hậu duệ, không gồm nhánh khác (0.4095ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.3752
+
+Kiểm tra trình duyệt desktop, demo localhost, chế độ khách.
+UI07: Chọn Lê Minh Khôi, tra nguyen ha binh và nhấn Enter. Hiện Phạm Thị Lan là tổ tiên chung, với đường qua Phạm Minh An và Phạm Thanh Hà.
+UI08: Xem riêng nhánh Phạm Minh An, thấy 3 người thuộc nhánh và giữ số đời 2–3. Nút Xem toàn cây phục hồi đủ 8 người.
+UI09: Đang xem nhánh Phạm Minh An, tìm nguyen ha binh và nhấn Enter. Sơ đồ trở lại toàn cây, chọn Nguyễn Hà Bình.
+Kết quả UI07–UI09: đạt trên trình duyệt desktop.

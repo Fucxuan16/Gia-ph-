@@ -36,6 +36,10 @@ test("TC01 — trang và tài nguyên font được phục vụ", async (t) => {
   const font = await request("/fonts/lora-vietnamese.woff2");
   assert.equal(font.headers.get("content-type"), "font/woff2");
   assert.equal(Buffer.from(await font.arrayBuffer()).subarray(0, 4).toString(), "wOF2");
+  const kinship = await request("/kinship.js");
+  assert.equal(kinship.status, 200);
+  assert.match(kinship.headers.get("content-type"), /^text\/javascript/);
+  assert.match(await kinship.text(), /export function findRelationship/);
 });
 test("TC02 — khách đọc cây trống hoặc chung, không có quyền sửa", async (t) => {
   const { request, admin } = setup(t);

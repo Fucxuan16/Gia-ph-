@@ -24,6 +24,18 @@ Tổng 15 ca API đạt, 0 ca lỗi. TC15 là phép đo một lượt trong ti�
 
 Kiểm lại ngày 05/12/2026 trên Windows, Node.js 24.15.0. `npm run check` thành công và TC01–TC15 đạt 15/15. Xem [log kiểm lại](evidence/2026-12-05-api.txt). Các kết quả giao diện dưới đây ghi theo ngày kiểm ban đầu.
 
+## Kiểm tra tra quan hệ và xem nhánh ngày 05/12/2026
+
+Bản mở rộng đạt 20/20 ca tự động, gồm 15 ca HTTP/API và 5 ca logic gia phả. Cả ba ca giao diện sử dụng cây hư cấu trên trình duyệt desktop ở localhost. Xem [log tính năng](evidence/2026-12-05-kinship.txt).
+
+| ID | Kịch bản | Kết quả |
+|---|---|---|
+| TC16–TC19 | Tổ tiên chung gần nhất, cùng cha/mẹ, trực hệ hai chiều, ID hoặc dữ liệu không hợp lệ | Đạt |
+| TC20 | Hậu duệ thuộc nhánh, người ở nhánh khác nằm ngoài nhánh | Đạt |
+| UI07 | Tìm không dấu, so hai người khác nhánh và đọc hai đường dẫn | Hiện Phạm Thị Lan là tổ tiên chung |
+| UI08 | Xem riêng nhánh Phạm Minh An rồi trở lại toàn cây | Hiện 3 người trong nhánh và phục hồi 8 người |
+| UI09 | Đang lọc nhánh Phạm Minh An, tìm người thuộc nhánh khác | Tự mở toàn cây và chọn người tìm được |
+
 ## Kiểm tra giao diện ngày 04/12/2026
 
 Môi trường Chromium trong Codex, Windows, loopback, màn hình desktop, dữ liệu demo hư cấu. Ảnh sau khi thử lưu và thoát ở [evidence/2026-12-04-demo.jpg](evidence/2026-12-04-demo.jpg).

@@ -5,6 +5,7 @@ const root = new URL("../", import.meta.url);
 const files = [
   ["/", "index.html", "text/html; charset=utf-8"],
   ["/app.js", "app.js", "text/javascript; charset=utf-8"],
+  ["/kinship.js", "kinship.js", "text/javascript; charset=utf-8"],
   ["/style.css", "style.css", "text/css; charset=utf-8"],
   ["/favicon.svg", "favicon.svg", "image/svg+xml"],
   ["/banyan.jpg", "banyan.jpg", "image/jpeg"]

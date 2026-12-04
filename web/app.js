@@ -1,4 +1,4 @@
-"use strict";
+import { belongsToBranch, findRelationship } from "./kinship.js";
 
 const icons = {
   tree: '<path d="M12 19V6m0 9C7 15 4 12 4 8c5 0 8 3 8 7Zm0-3c0-4 3-7 8-7 0 4-3 7-8 7ZM8 20h8"/>',
@@ -99,6 +99,9 @@ let sessionBusy = false;
 let pendingDeletion = null;
 let data;
 let selectedId = null;
+let branchRootId = null;
+let relationshipFirstId = null;
+let relationshipSecondId = null;
 let chosenParent = null;
 let editingId = null;
 let blockedParents = new Set();
@@ -118,6 +121,9 @@ const formError = $("form-error");
 const adminDialog = $("admin-dialog");
 const passwordInput = $("admin-password");
 const deleteDialog = $("delete-dialog");
+const relationshipDialog = $("relationship-dialog");
+const relationshipSearch = $("relationship-search");
+const relationshipResults = $("relationship-results");
 
 const nodeWidth = 148;
 const nodeHeight = 60;
@@ -134,10 +140,11 @@ let stageLeft = 0;
 let autoFit = true;
 
 function layoutTree() {
-  const root = data.order[0];
+  const root = data.byId.get(branchRootId) ?? data.order[0];
   const visible = [];
   const stack = [root];
-  let maxGeneration = 1;
+  const firstGeneration = root.generation;
+  let maxGeneration = firstGeneration;
   while (stack.length) {
     const node = stack.pop();
     visible.push(node);
@@ -154,14 +161,15 @@ function layoutTree() {
     const first = positions.get(node.children[0]?.id);
     const last = positions.get(node.children.at(-1)?.id);
     const center = first && last ? (first.x + last.x) / 2 : leaf++ * leafStep;
-    positions.set(node.id, { x: center, y: offsetTop + (node.generation - 1) * rowStep, node });
+    positions.set(node.id, { x: center, y: offsetTop + (node.generation - firstGeneration) * rowStep, node });
   }
   const edge = baseMargin + nodeWidth / 2;
   for (const position of positions.values()) position.x = (leaf - 1) * leafStep - position.x + edge;
   return {
     width: (leaf - 1) * leafStep + 2 * edge,
-    height: offsetTop + (maxGeneration - 1) * rowStep + nodeHeight + 43,
+    height: offsetTop + (maxGeneration - firstGeneration) * rowStep + nodeHeight + 43,
     positions,
+    firstGeneration,
     maxGeneration
   };
 }
@@ -256,7 +264,7 @@ function drawTree() {
   stage.replaceChildren(fragment);
 
   const labels = document.createDocumentFragment();
-  for (let generation = 1; generation <= graph.maxGeneration && generation <= 30; generation++) {
+  for (let generation = graph.firstGeneration; generation <= graph.maxGeneration && generation < graph.firstGeneration + 30; generation++) {
     const label = document.createElement("span");
     label.className = "generation-label";
     label.textContent = "Đời " + generation;
@@ -264,6 +272,7 @@ function drawTree() {
     labels.append(label);
   }
   $("generation-labels").replaceChildren(labels);
+  renderBranchState();
   if (autoFit) scale = fitScale();
   sizeGraph();
 }
@@ -292,7 +301,7 @@ function sizeGraph() {
 
 function syncLabels() {
   for (const [generation, label] of generationLabels) {
-    const y = offsetTop + (generation - 1) * rowStep + nodeHeight / 2;
+    const y = offsetTop + (generation - graph.firstGeneration) * rowStep + nodeHeight / 2;
     label.style.top = (y * scale - viewport.scrollTop) + "px";
   }
 }
@@ -343,9 +352,13 @@ function selectMember(id) {
 function renderDetails() {
   const person = data.byId.get(selectedId);
   $("member-detail").hidden = !person;
+  $("chart-selection").hidden = !person;
   $("sample-info").hidden = !ready || !!person || !!members.length;
   $("detail-actions").hidden = !editor || !members.length;
   if (!person) return;
+  $("chart-selection-name").textContent = person.name;
+  $("show-selected-branch").hidden = !person.parentId || person.id === branchRootId;
+  $("compare-member").hidden = data.order.length < 2;
   $("detail-name").textContent = person.name;
   $("detail-avatar").textContent = initials(person.name);
   $("detail-avatar").className = "avatar " + person.tone;
@@ -419,6 +432,10 @@ function closeParentMenu(focusButton = false) {
 
 function chooseFromTree(id) {
   treeResults.hidden = true;
+  if (branchRootId && !belongsToBranch(data.byId, id, branchRootId)) {
+    branchRootId = null;
+    autoFit = true;
+  }
   selectMember(id);
   revealMember(id);
   drawTree();
@@ -472,6 +489,112 @@ function familyBranch(person) {
   return people;
 }
 
+function renderBranchState() {
+  const root = data.byId.get(branchRootId);
+  $("branch-view").hidden = !root;
+  const description = $("chart-description");
+  if (root) {
+    $("branch-view-name").textContent = "Đang xem nhánh của " + root.name;
+    description.textContent = "Ô tìm kiếm tra thành viên trong toàn bộ gia phả.";
+  } else {
+    description.textContent = "Chọn một người để tra quan hệ hoặc xem riêng nhánh.";
+  }
+}
+
+function showSelectedBranch() {
+  if (!data.byId.get(selectedId)?.parentId) return;
+  branchRootId = selectedId;
+  collapsed.delete(branchRootId);
+  autoFit = true;
+  drawTree();
+  renderDetails();
+  viewport.scrollTop = 0;
+  centerOn(branchRootId, true);
+  $("show-all-branches").focus({ preventScroll: true });
+}
+
+function showWholeTree() {
+  branchRootId = null;
+  autoFit = true;
+  renderPage(selectedId);
+  (nodeButtons.get(selectedId) ?? viewport).focus({ preventScroll: true });
+}
+
+function openRelationship() {
+  if (!data.byId.has(selectedId) || data.order.length < 2) return;
+  relationshipFirstId = selectedId;
+  relationshipSecondId = null;
+  relationshipSearch.value = "";
+  refreshRelationship();
+  relationshipDialog.showModal();
+}
+
+function refreshRelationship() {
+  const first = data.byId.get(relationshipFirstId);
+  if (!first) {
+    if (relationshipDialog.open) relationshipDialog.close();
+    return;
+  }
+  $("relationship-person").textContent = first.name;
+  const candidates = data.order.filter((person) => person.id !== first.id);
+  const matches = matchingPeople(candidates, relationshipSearch.value);
+  fillResults(relationshipResults, matches.slice(0, 30), selectComparison, relationshipSecondId);
+  if (matches.length > 30) {
+    const hint = document.createElement("p");
+    hint.className = "no-results";
+    hint.textContent = "Nhập tên cụ thể hơn để xem thêm kết quả.";
+    relationshipResults.append(hint);
+  }
+  renderRelationshipResult();
+}
+
+function selectComparison(id) {
+  relationshipSecondId = id;
+  for (const option of relationshipResults.querySelectorAll("button")) {
+    option.setAttribute("aria-pressed", String(option.dataset.personId === id));
+  }
+  renderRelationshipResult();
+}
+
+function renderRelationshipResult() {
+  const result = $("relationship-result");
+  const relationship = findRelationship(data.byId, relationshipFirstId, relationshipSecondId);
+  result.hidden = !relationship;
+  result.replaceChildren();
+  if (!relationship) return;
+
+  const { ancestorId, firstPath, secondPath } = relationship;
+  const ancestor = data.byId.get(ancestorId);
+  const heading = document.createElement("h3");
+  const summary = document.createElement("p");
+  if (firstPath.length === 1 || secondPath.length === 1) {
+    const descendantPath = firstPath.length === 1 ? secondPath : firstPath;
+    heading.textContent = "Quan hệ trực hệ";
+    summary.textContent = ancestor.name + (descendantPath.length === 2 ? " là cha hoặc mẹ của " : " là tổ tiên của ") +
+      data.byId.get(descendantPath.at(-1)).name + ".";
+  } else if (firstPath.length === 2 && secondPath.length === 2) {
+    heading.textContent = "Cùng cha hoặc mẹ";
+    summary.textContent = "Cả hai đều là con của " + ancestor.name + ".";
+  } else {
+    heading.textContent = "Cùng tổ tiên";
+    summary.textContent = ancestor.name + " là tổ tiên chung gần nhất trong cây.";
+  }
+  const paths = document.createElement("div");
+  paths.className = "relationship-paths";
+  for (const path of [firstPath, secondPath]) {
+    if (path.length === 1) continue;
+    const chain = document.createElement("ol");
+    chain.setAttribute("aria-label", "Đường dẫn đến " + data.byId.get(path.at(-1)).name);
+    for (const id of path) {
+      const step = document.createElement("li");
+      step.textContent = data.byId.get(id).name;
+      chain.append(step);
+    }
+    paths.append(chain);
+  }
+  result.append(heading, summary, paths);
+}
+
 function editSelected() {
   const person = data?.byId.get(selectedId);
   if (!editor || saving || !person || !members.length) return;
@@ -489,19 +612,22 @@ function renderPage(focusId) {
   const sample = members.length === 0;
   data = indexMembers(sample ? demo : members);
   if (!data.byId.has(selectedId)) selectedId = null;
+  if (branchRootId && (!data.byId.has(branchRootId) ||
+      (focusId && !belongsToBranch(data.byId, focusId, branchRootId)))) {
+    branchRootId = null;
+  }
+  if (branchRootId && selectedId && !belongsToBranch(data.byId, selectedId, branchRootId)) selectedId = branchRootId;
   if (focusId) {
     selectedId = focusId;
     revealMember(focusId);
   }
   $("sample-badge").hidden = !sample;
-  $("chart-description").textContent = sample
-    ? "Cây mẫu minh họa quan hệ giữa các thế hệ."
-    : "Chọn một người để xem thông tin và nhánh của họ.";
   $("member-count").textContent = data.order.length;
   $("generation-count").textContent = data.generations;
   $("branch-count").textContent = data.order[0].children.length;
   drawTree();
   renderDetails();
+  if (relationshipDialog.open) refreshRelationship();
   renderForm();
   centerOn(focusId ?? selectedId ?? data.order[0].id, !focusId);
 }
@@ -542,6 +668,8 @@ function applySnapshot(snapshot, focusId) {
   if (!!members.length !== !!snapshot.members.length) {
     collapsed.clear();
     selectedId = null;
+    branchRootId = null;
+    if (relationshipDialog.open) relationshipDialog.close();
     autoFit = true;
   }
   members = snapshot.members;
@@ -829,6 +957,20 @@ deleteDialog.addEventListener("cancel", (event) => { if (saving) event.preventDe
 deleteDialog.addEventListener("close", () => { pendingDeletion = null; });
 $("import-tree").addEventListener("click", importTree);
 $("retry-tree").addEventListener("click", refreshTree);
+$("show-selected-branch").addEventListener("click", showSelectedBranch);
+$("show-all-branches").addEventListener("click", showWholeTree);
+$("compare-member").addEventListener("click", openRelationship);
+$("close-relationship").addEventListener("click", () => relationshipDialog.close());
+relationshipSearch.addEventListener("input", () => {
+  relationshipSecondId = null;
+  refreshRelationship();
+});
+relationshipSearch.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") handleSearchKeys(event, relationshipResults);
+});
+relationshipResults.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") handleResultKeys(event, relationshipSearch);
+});
 $("cancel-edit").addEventListener("click", resetForm);
 $("edit-member").addEventListener("click", editSelected);
 $("add-child").addEventListener("click", () => {
@@ -877,7 +1019,7 @@ $("zoom-fit").addEventListener("click", () => {
   scale = fitScale();
   sizeGraph();
   viewport.scrollTop = 0;
-  centerOn(data.order[0].id, true);
+  centerOn(branchRootId ?? data.order[0].id, true);
 });
 viewport.addEventListener("scroll", syncLabels, { passive: true });
 let drag;
@@ -903,7 +1045,7 @@ new ResizeObserver(() => {
   if (!data) return;
   if (autoFit) scale = fitScale();
   sizeGraph();
-  if (autoFit) centerOn(selectedId ?? data.order[0].id, true);
+  if (autoFit) centerOn(selectedId ?? branchRootId ?? data.order[0].id, true);
 }).observe(viewport);
 
 function refreshWhileViewing() {

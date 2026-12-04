@@ -34,6 +34,8 @@ MVP có một cây chia sẻ, một quan hệ cha hoặc mẹ cho mỗi nút, m�
 | US05 | Must | Là người quản lý, tôi muốn xác nhận trước khi xóa người hoặc nhánh để tránh mất nhầm. | Hủy giữ cây. Xác nhận xóa đủ hậu duệ. Máy chủ từ chối dữ liệu có cha/mẹ bị thiếu. | TC10, UI05 |
 | US06 | Must | Là người quản lý, tôi muốn biết khi phiên bản đã đổi để xử lý chỉnh sửa đồng thời. | Hai yêu cầu cùng revision chỉ có một lần lưu thành công. Yêu cầu bị từ chối thấy lỗi 409. | TC08 |
 | US07 | Should | Là người chấm, tôi muốn chạy demo với dữ liệu hư cấu để kiểm tra độc lập. | Có lệnh dựng, test, demo, mật khẩu theo lần chạy và chỉ dẫn bản phát hành. | TC01, TC15, UI06 |
+| US08 | Should | Là người xem, tôi muốn tra quan hệ giữa hai người để biết họ gặp nhau ở thế hệ nào. | Tìm người thứ hai không dấu, chỉ ra quan hệ trực hệ, cha/mẹ chung hoặc tổ tiên chung gần nhất và các đường dẫn. | TC16–19, UI07 |
+| US09 | Should | Là người xem, tôi muốn tập trung vào một nhánh để dễ đọc cây lớn. | Chỉ vẽ người đầu nhánh và hậu duệ, giữ số đời gốc. Có thể trở lại toàn cây hoặc tìm người ở nhánh khác. | TC20, UI08–09 |
 
 ## Luồng cốt lõi
 

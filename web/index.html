@@ -8,8 +8,8 @@
   <title>Nếp Nhà · Cây gia phả</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="app.js?v=4" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -35,7 +35,7 @@
       </div>
     </section>
 
-    <section class="stats" aria-label="Tổng quan sơ đồ đang xem">
+    <section class="stats" aria-label="Tổng quan gia phả">
       <div class="stat"><span class="stat-icon sage" data-icon="users"></span><div class="stat-copy"><span>Thành viên</span><strong id="member-count">–</strong></div></div>
       <div class="stat"><span class="stat-icon ochre" data-icon="layers"></span><div class="stat-copy"><span>Thế hệ</span><strong id="generation-count">–</strong></div></div>
       <div class="stat"><span class="stat-icon clay" data-icon="branch"></span><div class="stat-copy"><span>Nhánh chính</span><strong id="branch-count">–</strong></div></div>
@@ -112,6 +112,17 @@
             <div id="tree-results" class="menu results" hidden aria-label="Kết quả tìm thành viên"></div>
           </div>
         </div>
+        <div class="branch-view" id="branch-view" hidden>
+          <span role="status" id="branch-view-name"></span>
+          <button class="secondary-button" id="show-all-branches" type="button">Xem toàn cây</button>
+        </div>
+        <div class="chart-selection" id="chart-selection" hidden>
+          <strong id="chart-selection-name"></strong>
+          <div class="chart-selection-actions">
+            <button class="secondary-button" id="show-selected-branch" type="button"><i data-icon="branch"></i>Xem riêng nhánh</button>
+            <button class="secondary-button" id="compare-member" type="button" aria-haspopup="dialog"><i data-icon="users"></i>Tra quan hệ</button>
+          </div>
+        </div>
         <div class="chart-body">
           <div id="tree-viewport" class="tree-viewport" tabindex="0" aria-label="Sơ đồ gia phả có thể cuộn">
             <div id="tree-sizer"><div id="tree-stage"></div></div>
@@ -133,6 +144,20 @@
     </div>
     <footer class="page-footer"><i data-icon="leaf"></i><span>Nếp Nhà</span></footer>
   </main>
+  <dialog class="dialog-panel relationship-dialog" id="relationship-dialog" aria-labelledby="relationship-title">
+    <div class="form-heading">
+      <span class="form-icon" data-icon="users"></span>
+      <h2 id="relationship-title">Tra quan hệ</h2>
+    </div>
+    <p class="relationship-person">Thành viên đã chọn <strong id="relationship-person"></strong></p>
+    <label class="field-label" for="relationship-search">So với thành viên</label>
+    <input id="relationship-search" type="search" placeholder="Tìm theo tên, có thể gõ không dấu" autocomplete="off" aria-controls="relationship-results" autofocus>
+    <div class="results relationship-results" id="relationship-results" aria-label="Thành viên để so sánh"></div>
+    <section class="relationship-result" id="relationship-result" role="region" aria-label="Kết quả tra quan hệ" aria-live="polite" hidden></section>
+    <div class="dialog-actions">
+      <button class="secondary-button" id="close-relationship" type="button">Đóng</button>
+    </div>
+  </dialog>
   <dialog class="dialog-panel" id="admin-dialog" aria-labelledby="admin-dialog-title">
     <form id="admin-form">
       <div class="form-heading">

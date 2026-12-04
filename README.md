@@ -1,8 +1,8 @@
 # Nếp Nhà · Cây gia phả
 
-Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng và xem quan hệ cha mẹ – con. Các thay đổi được lưu vào Cloudflare D1.
+Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Chọn một người để xem riêng nhánh hoặc tra quan hệ giữa hai người, kể cả khi họ thuộc hai nhánh khác nhau. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên. Các thay đổi được lưu vào Cloudflare D1.
 
-## Bản học phần v1.0.0-rc.1
+## Bản học phần · buổi thi 12/12/2026
 
 Cập nhật hồ sơ ngày 05/12/2026 cho buổi thi thứ Bảy 12/12/2026. Dùng Node.js 22.13 trở lên, khuyến nghị Node 24. Ba lệnh sau dùng thư viện chuẩn của Node, không cần cài dependency và không cần tài khoản cloud.
 

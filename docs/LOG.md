@@ -22,6 +22,7 @@ Bản Git bundle dùng tên và địa chỉ Git thay thế để không đưa t
 | 04/12/2026 | Chốt kế hoạch gốc, đối chiếu yêu cầu, bổ sung hồ sơ và kịch bản demo | PROJECT, PLAN, DESIGN, RISKS, RELEASE, DEMO | Cập nhật thực tế theo từng tuần |
 | 05/12/2026 | Cập nhật bản học phần lên repo Gia-ph-, giữ bốn commit cũ | [`93dfa33`](https://github.com/Fucxuan16/Gia-ph-/commit/93dfa33f193dea259f3f2a37d3d3156c17dbbba4) | Dùng link GitHub để nộp mã và hồ sơ |
 | 05/12/2026 | Ghi mốc thi 12/12 và kiểm lại API trên Node 24 | [PLAN](PLAN.md), [log kiểm lại](evidence/2026-12-05-api.txt) | Ưu tiên diễn tập luồng chính và rà gói nộp |
+| 05/12/2026 | Bổ sung tra quan hệ và xem riêng một nhánh, chạy 20 ca tự động và thử hai luồng trên trình duyệt desktop | [Log tính năng](evidence/2026-12-05-kinship.txt), US08–US09 | Đưa một ví dụ tra tổ tiên chung vào demo |
 
 | Thay đổi | Nguồn | Tác động và quyết định | Kiểm tra lại |
 |---|---|---|---|
@@ -30,5 +31,6 @@ Bản Git bundle dùng tên và địa chỉ Git thay thế để không đưa t
 | CH03 · Font tiếng Việt | Người dùng gửi ảnh chữ “Nếp Nhà” có dấu lệch | Đóng kèm tập font Việt, giữ font và giấy phép cùng mã | TC01 và kiểm ảnh/màn hình |
 | CH04 · Demo độc lập | Yêu cầu đồ án, rủi ro phụ thuộc cloud | SQLite bộ nhớ và fixture hư cấu. Demo chạy cùng Worker qua localhost | TC01–15 và chạy demo |
 | CH05 · Điều chỉnh hạn bàn giao | Thông báo ngày thi 12/12 | Giữ kế hoạch bốn tuần gốc, ghép nghiệm thu và diễn tập vào các mốc trước ngày thi | Đối chiếu PLAN, RELEASE và nhật ký thực tế |
+| CH06 · Tra cứu cây lớn | Yêu cầu bổ sung tính năng trước buổi thi | Thêm hai thao tác đọc ở trình duyệt, dùng mô hình một cha/mẹ đã có | TC16–TC20, UI07–UI09 |
 
 Khi cập nhật, thêm dòng với ngày, WBS, điều đã làm, URL hoặc commit, kết quả kiểm thử và quyết định tiếp theo. Giờ thực tế, buổi diễn tập và phản hồi độc lập còn chờ ghi nhận.
