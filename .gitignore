@@ -1,0 +1,9 @@
+/dist/
+/node_modules/
+/.wrangler/
+/.private/
+/.env
+/.env.*
+/.dev.vars
+/.dev.vars.*
+!/.dev.vars.example

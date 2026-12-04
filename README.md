@@ -2,6 +2,28 @@
 
 Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng và xem quan hệ cha mẹ – con. Các thay đổi được lưu vào Cloudflare D1.
 
+## Bản học phần v1.0.0-rc.1
+
+Cập nhật 04/12/2026. Dùng Node.js 22.13 trở lên, khuyến nghị Node 24. Ba lệnh sau dùng thư viện chuẩn của Node, không cần cài dependency và không cần tài khoản cloud.
+
+```sh
+npm run check
+npm test
+npm run demo
+```
+
+Mở đúng địa chỉ loopback mà terminal in ra và lấy mật khẩu demo của lần chạy ngay tại terminal. Cây demo nằm trong SQLite bộ nhớ, gồm 8 người hư cấu. Khởi động lại để trả cây về trạng thái ban đầu. Nếu cổng 8788 đang bận, dùng `npm run demo -- 8789`.
+
+| Cần tìm | Tài liệu |
+|---|---|
+| Đề tài, user story và nghiệm thu | [PROJECT](docs/PROJECT.md), [RELEASE](docs/RELEASE.md) |
+| WBS, kế hoạch gốc và tiến độ | [PLAN](docs/PLAN.md), [LOG](docs/LOG.md) |
+| Kiến trúc, dữ liệu và nguồn | [DESIGN](docs/DESIGN.md), [SOURCES](docs/SOURCES.md) |
+| Rủi ro, kiểm thử và bằng chứng | [RISKS](docs/RISKS.md), [TEST-REPORT](docs/TEST-REPORT.md), [evidence](docs/evidence/) |
+| Kịch bản thi và câu hỏi thường gặp | [DEMO](docs/DEMO.md) |
+
+Gói bàn giao gồm Git bundle để giữ lịch sử, ZIP để đọc mã nhanh, báo cáo và slide. Nếu đưa lên GitHub, hãy clone bundle trước rồi push lịch sử cùng tag. Cấp quyền xem cho người chấm theo kênh nộp học phần. Các mã commit nguyên mẫu ánh xạ sang mã trong bản sao bàn giao tại [LOG](docs/LOG.md).
+
 ## Thư mục dự án
 
 ```text
@@ -17,10 +39,13 @@ Nep-Nha-Project/
 └── wrangler.jsonc     Cấu hình Cloudflare Workers và D1
 ```
 
+## Đưa mã nguồn lên GitHub
+
+Tạo một repository rồi tải các tệp và thư mục bên trong `Nep-Nha-Project` lên thư mục gốc của repository. `README.md` và `package.json` nên nằm ngay ở thư mục gốc. Giữ cả `.gitignore` khi đưa dự án lên GitHub. GitHub lưu mã nguồn, còn Cloudflare Workers và D1 chạy website có dữ liệu dùng chung.
 
 ## Chạy trên máy
 
-Cần Node.js 22 trở lên và npm. Mở terminal trong thư mục dự án.
+Cần Node.js 22.13 trở lên và npm. Mở terminal trong thư mục dự án. Các lệnh trong mục này dùng Wrangler với cơ sở dữ liệu local lưu trên đĩa.
 
 ```sh
 npm ci
