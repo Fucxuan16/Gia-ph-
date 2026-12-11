@@ -17,6 +17,7 @@ const icons = {
   eye: '<path d="M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
   fit: '<path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/>',
   move: '<path d="M12 3v18m-9-9h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>',
+  "map-pin": '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   edit: '<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15l-1 5Z"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   trash: '<path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/>'
@@ -101,6 +102,8 @@ let data;
 let selectedId = null;
 let chosenParent = null;
 let editingId = null;
+let addingMember = false;
+let selectedSpouses = new Set();
 let blockedParents = new Set();
 let collapsed = new Set();
 let toastTimer;
@@ -114,6 +117,13 @@ const parentSearch = $("parent-search");
 const treeSearch = $("tree-search");
 const treeResults = $("tree-results");
 const nameInput = $("person-name");
+const birthDateInput = $("birth-date");
+const deathDateInput = $("death-date");
+const deathDateLunarInput = $("death-date-lunar");
+const deathDateLunarLeap = $("death-date-lunar-leap");
+const birthPlaceInput = $("birth-place");
+const bioInput = $("member-bio");
+const photoInput = $("member-photo");
 const formError = $("form-error");
 const adminDialog = $("admin-dialog");
 const passwordInput = $("admin-password");
@@ -201,6 +211,23 @@ function initials(name) {
   return ending.join("").toLocaleUpperCase("vi");
 }
 
+function photoUrl(person) {
+  return person.photoKey ? "/api/" + person.photoKey : "";
+}
+
+function renderAvatar(element, person) {
+  element.replaceChildren();
+  const url = photoUrl(person);
+  if (!url) {
+    element.textContent = initials(person.name);
+    return;
+  }
+  const image = document.createElement("img");
+  image.src = url;
+  image.alt = "";
+  element.append(image);
+}
+
 function makeCard({ node, x, y }) {
   const wrapper = document.createElement("div");
   wrapper.className = "member " + node.tone + (node.parentId ? "" : " root");
@@ -215,7 +242,7 @@ function makeCard({ node, x, y }) {
   button.setAttribute("aria-pressed", String(node.id === selectedId));
   button.title = node.name;
   button.innerHTML = '<span class="avatar" aria-hidden="true"></span><span class="member-copy"><span class="member-name"></span><span class="member-caption"></span></span>';
-  button.querySelector(".avatar").textContent = initials(node.name);
+  renderAvatar(button.querySelector(".avatar"), node);
   button.querySelector(".member-name").textContent = node.name;
   button.querySelector(".member-caption").textContent = node.parentId ? "Đời " + node.generation : "Gốc gia phả";
   button.addEventListener("click", () => selectMember(node.id));
@@ -347,11 +374,28 @@ function renderDetails() {
   $("detail-actions").hidden = !editor || !members.length;
   if (!person) return;
   $("detail-name").textContent = person.name;
-  $("detail-avatar").textContent = initials(person.name);
+  renderAvatar($("detail-avatar"), person);
   $("detail-avatar").className = "avatar " + person.tone;
   $("detail-generation").textContent = "Đời " + person.generation;
   $("detail-parent").textContent = data.byId.get(person.parentId)?.name ?? "Gốc gia phả";
   $("detail-children").textContent = person.children.length;
+  const spouses = (person.spouseIds ?? []).map((id) => data.byId.get(id)?.name).filter(Boolean);
+  $("detail-spouses").textContent = spouses.join(", ");
+  $("detail-spouses-row").hidden = !spouses.length;
+  const lunarDate = person.deathDateLunar;
+  $("detail-lunar").textContent = lunarDate
+    ? lunarDate + " âm lịch" + (person.deathDateLunarLeap ? " (tháng nhuận)" : "")
+    : "";
+  $("detail-lunar-row").hidden = !lunarDate;
+  for (const [row, value] of [
+    ["birth", person.birthDate],
+    ["death", person.deathDate],
+    ["place", person.birthPlace],
+    ["bio", person.bio]
+  ]) {
+    $( "detail-" + row + "-row").hidden = !value;
+    $("detail-" + row).textContent = value ?? "";
+  }
 }
 
 function normalize(text) {
@@ -403,6 +447,37 @@ function refreshParentResults() {
   }, chosenParent);
 }
 
+function refreshSpouseResults() {
+  const results = $("spouse-results");
+  const query = $("spouse-search").value.trim();
+  const people = data.order.filter((person) => person.id !== editingId &&
+    (selectedSpouses.has(person.id) || (query && matchingPeople([person], query).length)));
+  const rows = document.createDocumentFragment();
+  for (const person of people) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(selectedSpouses.has(person.id)));
+    const name = document.createElement("span");
+    name.textContent = person.name;
+    const relation = document.createElement("span");
+    relation.textContent = selectedSpouses.has(person.id) ? "Đã chọn" : "Chọn";
+    button.append(name, relation);
+    button.addEventListener("click", () => {
+      if (selectedSpouses.has(person.id)) selectedSpouses.delete(person.id);
+      else selectedSpouses.add(person.id);
+      refreshSpouseResults();
+    });
+    rows.append(button);
+  }
+  if (!people.length) {
+    const empty = document.createElement("p");
+    empty.className = "no-results";
+    empty.textContent = query ? "Không tìm thấy thành viên." : "Nhập tên để tìm vợ/chồng.";
+    rows.append(empty);
+  }
+  results.replaceChildren(rows);
+}
+
 function openParentMenu() {
   parentMenu.hidden = false;
   parentButton.setAttribute("aria-expanded", "true");
@@ -426,6 +501,93 @@ function chooseFromTree(id) {
   nodeButtons.get(id)?.focus({ preventScroll: true });
 }
 
+function solarAnniversary(month, day, year) {
+  const adjustedDay = month === 2 && day === 29 &&
+    !(year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 28 : day;
+  return { year, month, day: adjustedDay };
+}
+
+function daysFromToday(year, month, day, today) {
+  const target = Date.UTC(year, month - 1, day);
+  const current = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((target - current) / 86400000);
+}
+
+function upcomingSolarDate(month, day, today) {
+  for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+    const date = solarAnniversary(month, day, year);
+    const days = daysFromToday(date.year, date.month, date.day, today);
+    if (days >= 0) return { ...date, days };
+  }
+  return null;
+}
+
+function upcomingLunarDate(day, month, isLeapMonth, today) {
+  for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+    let date = globalThis.lunarDateToSolar(day, month, year, isLeapMonth);
+    if (!date && isLeapMonth) date = globalThis.lunarDateToSolar(day, month, year, false);
+    if (!date) continue;
+    const yearPart = date.getUTCFullYear();
+    const monthPart = date.getUTCMonth() + 1;
+    const dayPart = date.getUTCDate();
+    const days = daysFromToday(yearPart, monthPart, dayPart, today);
+    if (days >= 0) return { year: yearPart, month: monthPart, day: dayPart, days };
+  }
+  return null;
+}
+
+function reminderDateText(date) {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day))
+    .toLocaleDateString("vi-VN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function renderUpcoming() {
+  if (!data) return;
+  const panel = $("upcoming-panel");
+  const list = $("upcoming-list");
+  const empty = $("upcoming-empty");
+  panel.hidden = !ready || !members.length;
+  if (panel.hidden) return;
+
+  const today = new Date();
+  const reminders = [];
+  for (const person of data.order) {
+    const birth = /^(\d{4})-(\d{2})-(\d{2})$/.exec(person.birthDate ?? "");
+    if (birth) {
+      const date = upcomingSolarDate(Number(birth[2]), Number(birth[3]), today);
+      if (date?.days <= 30) reminders.push({ person, date, label: "Sinh nhật" });
+    }
+    const lunar = /^(\d{2})\/(\d{2})$/.exec(person.deathDateLunar ?? "");
+    if (lunar) {
+      const date = upcomingLunarDate(Number(lunar[1]), Number(lunar[2]),
+        !!person.deathDateLunarLeap, today);
+      if (date?.days <= 30) reminders.push({ person, date, label: "Ngày giỗ" });
+    }
+  }
+  reminders.sort((a, b) => a.date.days - b.date.days || a.person.name.localeCompare(b.person.name, "vi"));
+  const rows = document.createDocumentFragment();
+  for (const reminder of reminders) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", reminder.label + " của " + reminder.person.name + ", " + reminderDateText(reminder.date));
+    const name = document.createElement("span");
+    name.className = "upcoming-name";
+    name.textContent = reminder.person.name + " · " + reminder.label;
+    const meta = document.createElement("span");
+    meta.className = "upcoming-meta";
+    const remaining = reminder.date.days === 0 ? "Hôm nay" : "Còn " + reminder.date.days + " ngày";
+    meta.textContent = reminderDateText(reminder.date) + " · " + remaining;
+    button.append(name, meta);
+    button.addEventListener("click", () => chooseFromTree(reminder.person.id));
+    item.append(button);
+    rows.append(item);
+  }
+  list.replaceChildren(rows);
+  empty.hidden = reminders.length > 0;
+  empty.textContent = "Không có dịp trong 30 ngày tới. Ngày giỗ cần có ngày âm lịch trong hồ sơ.";
+}
+
 function refreshTreeResults() {
   if (!treeSearch.value.trim()) {
     treeResults.hidden = true;
@@ -445,21 +607,43 @@ function updateParentValue() {
     : "Chọn một người đã có trong cây.";
 }
 
+function updateMemberFormVisibility() {
+  const formOpen = !!editingId || addingMember;
+  $("form-panel").hidden = !editor || !ready || !formOpen;
+  $("open-add-member").hidden = !editor || !ready || formOpen;
+  $("cancel-edit").hidden = !formOpen;
+  $("cancel-edit").textContent = editingId ? "Hủy chỉnh sửa" : "Đóng";
+}
+
 function renderForm() {
   $("form-heading").textContent = editingId ? "Sửa thành viên" : "Thêm thành viên";
   $("form-icon").innerHTML = svg(editingId ? "edit" : "user-plus");
   $("submit-text").textContent = editingId ? "Lưu thay đổi" : "Thêm vào cây";
   $("submit-icon").innerHTML = svg(editingId ? "check" : "plus");
-  $("cancel-edit").hidden = !editingId;
+  $("death-date-fields").hidden = !editingId;
+  $("remove-photo-label").hidden = !data?.byId.get(editingId)?.photoKey;
+  updateMemberFormVisibility();
   updateParentValue();
+  refreshSpouseResults();
 }
 
 function resetForm() {
   closeParentMenu();
   editingId = null;
+  addingMember = false;
   chosenParent = null;
+  selectedSpouses = new Set();
   blockedParents = new Set();
   nameInput.value = "";
+  birthDateInput.value = "";
+  deathDateInput.value = "";
+  deathDateLunarInput.value = "";
+  deathDateLunarLeap.checked = false;
+  birthPlaceInput.value = "";
+  bioInput.value = "";
+  photoInput.value = "";
+  $("remove-photo").checked = false;
+  $("spouse-search").value = "";
   formError.hidden = true;
   renderForm();
 }
@@ -478,7 +662,16 @@ function editSelected() {
   resetForm();
   editingId = person.id;
   chosenParent = person.parentId;
+  selectedSpouses = new Set(person.spouseIds ?? []);
   nameInput.value = person.name;
+  birthDateInput.value = person.birthDate ?? "";
+  deathDateInput.value = person.deathDate ?? "";
+  deathDateLunarInput.value = person.deathDateLunar ?? "";
+  deathDateLunarLeap.checked = !!person.deathDateLunarLeap;
+  birthPlaceInput.value = person.birthPlace ?? "";
+  bioInput.value = person.bio ?? "";
+  $("remove-photo").checked = false;
+  photoInput.value = "";
   blockedParents = new Set(familyBranch(person).map((member) => member.id));
   renderForm();
   nameInput.focus();
@@ -503,11 +696,12 @@ function renderPage(focusId) {
   drawTree();
   renderDetails();
   renderForm();
+  renderUpcoming();
   centerOn(focusId ?? selectedId ?? data.order[0].id, !focusId);
 }
 
 function updatePanels() {
-  $("form-panel").hidden = !editor || !ready;
+  updateMemberFormVisibility();
   $("view-panel").hidden = editor && !connectionError;
   $("manage-link").hidden = editor;
   $("manage-link").disabled = !ready;
@@ -528,6 +722,7 @@ function updatePanels() {
     $("import-description").textContent = "Trình duyệt này có cây đã nhập gồm " + previousTree.length +
       " thành viên. Khi đưa lên, mọi người có đường dẫn đều xem được tên và quan hệ trong cây.";
   }
+  renderUpcoming();
 }
 
 function updateEditMode(allowed) {
@@ -648,7 +843,7 @@ async function unlockAdmin(event) {
       sessionEpoch++;
       updateEditMode(true);
       adminDialog.close();
-      nameInput.focus({ preventScroll: true });
+      $("open-add-member").focus({ preventScroll: true });
       notify("Đã mở khóa quản lý cây.");
       refreshTree();
       return;
@@ -716,7 +911,10 @@ async function removeSelectedBranch(event) {
   $("cancel-delete").disabled = true;
   $("confirm-delete").disabled = true;
   const result = target.revision === revision
-    ? await persistTree(members.filter((member) => !target.ids.has(member.id)))
+    ? await persistTree(members.filter((member) => !target.ids.has(member.id)).map((member) => ({
+      ...member,
+      spouseIds: (member.spouseIds ?? []).filter((id) => !target.ids.has(id))
+    })))
     : { conflict: true };
   $("cancel-delete").disabled = false;
   if (result.snapshot) {
@@ -770,9 +968,72 @@ async function saveMember(event) {
     return;
   }
 
+  for (const input of [birthDateInput, deathDateInput]) {
+    const value = input.value.trim();
+    if (value && !/^(?:\d{4}|\d{4}-\d{2}-\d{2})$/.test(value)) {
+      showError("Ngày sinh và ngày mất cần có dạng YYYY hoặc YYYY-MM-DD.");
+      input.focus();
+      return;
+    }
+    if (value.length === 10) {
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        showError("Ngày tháng không hợp lệ.");
+        input.focus();
+        return;
+      }
+    }
+  }
+  const lunarDate = deathDateLunarInput.value.trim();
+  const lunarParts = /^(\d{2})\/(\d{2})$/.exec(lunarDate);
+  if (lunarDate && (!lunarParts || Number(lunarParts[1]) < 1 || Number(lunarParts[1]) > 30 ||
+    Number(lunarParts[2]) < 1 || Number(lunarParts[2]) > 12)) {
+    showError("Ngày giỗ âm lịch cần có dạng DD/MM, ví dụ 15/08.");
+    deathDateLunarInput.focus();
+    return;
+  }
+  if (deathDateLunarLeap.checked && !lunarDate) {
+    showError("Hãy nhập ngày giỗ âm lịch trước khi chọn tháng nhuận.");
+    deathDateLunarInput.focus();
+    return;
+  }
+  const photo = photoInput.files[0];
+  if (photo && (!["image/jpeg", "image/png", "image/webp"].includes(photo.type) || photo.size > 5 * 1024 * 1024)) {
+    showError("Ảnh cần là JPG, PNG hoặc WebP và không quá 5 MB.");
+    photoInput.focus();
+    return;
+  }
   const id = editingId ?? (globalThis.crypto?.randomUUID?.() ?? "tv-" + Date.now() + "-" + Math.random().toString(36).slice(2));
-  const record = { id, name, parentId: parentButton.disabled ? null : chosenParent };
-  const next = editingId ? members.map((item) => item.id === id ? record : item) : [...members, record];
+  const existing = editingId ? data.byId.get(id) : null;
+  const record = {
+    ...(existing ?? {}),
+    id,
+    name,
+    parentId: parentButton.disabled ? null : chosenParent,
+    spouseIds: [...selectedSpouses]
+  };
+  for (const [key, value] of [
+    ["birthDate", birthDateInput.value.trim()],
+    ["deathDate", deathDateInput.value.trim()],
+    ["deathDateLunar", lunarDate],
+    ["birthPlace", birthPlaceInput.value.trim()],
+    ["bio", bioInput.value.trim()]
+  ]) {
+    if (value) record[key] = value;
+    else delete record[key];
+  }
+  if (lunarDate) record.deathDateLunarLeap = deathDateLunarLeap.checked;
+  else delete record.deathDateLunarLeap;
+  if ($("remove-photo").checked) delete record.photoKey;
+  const next = members.map((item) => {
+    const spouses = new Set((item.spouseIds ?? []).filter((spouseId) => spouseId !== id));
+    if (selectedSpouses.has(item.id)) spouses.add(id);
+    return item.id === id
+      ? record
+      : { ...item, spouseIds: [...spouses] };
+  });
+  if (!editingId) next.push(record);
   const wasEditing = !!editingId;
   const result = await persistTree(next);
   if (result.error) {
@@ -781,11 +1042,38 @@ async function saveMember(event) {
     return;
   }
 
-  applySnapshot(result.snapshot, id);
+  let snapshot = result.snapshot;
+  let photoFailed = false;
+  let photoConflict = false;
+  if (photo) {
+    saving = true;
+    updatePanels();
+    try {
+      const response = await fetch("/api/photos/" + encodeURIComponent(id), {
+        method: "PUT",
+        headers: { "Content-Type": photo.type },
+        body: photo
+      });
+      if (response.ok) snapshot = await response.json();
+      else {
+        photoFailed = true;
+        photoConflict = response.status === 409 || response.status === 403;
+      }
+    } catch {
+      photoFailed = true;
+    } finally {
+      saving = false;
+      updatePanels();
+    }
+  }
+  if (photoConflict) await refreshTree();
+  else applySnapshot(snapshot, id);
   resetForm();
   treeSearch.value = "";
   treeResults.hidden = true;
-  notify(wasEditing ? "Đã lưu thay đổi." : "Đã thêm " + name + " vào cây.");
+  notify(photoFailed
+    ? "Đã lưu hồ sơ, nhưng chưa tải được ảnh. Bạn có thể thử lại khi sửa thành viên."
+    : wasEditing ? "Đã lưu thay đổi." : "Đã thêm " + name + " vào cây.");
   if (matchMedia("(max-width: 760px)").matches) viewport.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
@@ -831,10 +1119,19 @@ $("import-tree").addEventListener("click", importTree);
 $("retry-tree").addEventListener("click", refreshTree);
 $("cancel-edit").addEventListener("click", resetForm);
 $("edit-member").addEventListener("click", editSelected);
+$("open-add-member").addEventListener("click", () => {
+  if (!editor || saving || !ready) return;
+  resetForm();
+  addingMember = true;
+  renderForm();
+  nameInput.focus();
+});
 $("add-child").addEventListener("click", () => {
   if (!editor || saving || !members.length || !selectedId) return;
   resetForm();
   chosenParent = selectedId;
+  addingMember = true;
+  renderForm();
   updateParentValue();
   nameInput.focus();
 });
@@ -850,6 +1147,14 @@ parentSearch.addEventListener("keydown", (event) => {
 $("parent-results").addEventListener("keydown", (event) => {
   handleResultKeys(event, parentSearch, () => closeParentMenu(true));
 });
+$("spouse-search").addEventListener("input", refreshSpouseResults);
+$("member-photo").addEventListener("change", () => {
+  if (photoInput.files.length) $("remove-photo").checked = false;
+});
+$("remove-photo").addEventListener("change", () => {
+  if ($("remove-photo").checked) photoInput.value = "";
+});
+$("print-tree").addEventListener("click", () => window.print());
 treeSearch.addEventListener("input", refreshTreeResults);
 treeSearch.addEventListener("focus", refreshTreeResults);
 treeSearch.addEventListener("keydown", (event) => {
@@ -913,4 +1218,16 @@ function refreshWhileViewing() {
 window.addEventListener("focus", refreshWhileViewing);
 document.addEventListener("visibilitychange", refreshWhileViewing);
 setInterval(refreshWhileViewing, 30000);
+let collapsedBeforePrint;
+window.addEventListener("beforeprint", () => {
+  collapsedBeforePrint = collapsed;
+  collapsed = new Set();
+  if (data) drawTree();
+});
+window.addEventListener("afterprint", () => {
+  if (!collapsedBeforePrint) return;
+  collapsed = collapsedBeforePrint;
+  collapsedBeforePrint = null;
+  if (data) drawTree();
+});
 refreshTree();

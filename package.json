@@ -9,7 +9,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check web/app.js && node --check worker/index.mjs && npm run build && node --check dist/server/index.js",
+    "check": "node --check web/lunar-calendar.js && node --check web/app.js && node --check worker/index.mjs && npm run build && node --check dist/server/index.js",
+    "test": "node --test",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "dev": "npm run db:local && npm run build && wrangler dev",

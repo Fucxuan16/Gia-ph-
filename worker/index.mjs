@@ -1,6 +1,9 @@
 const payloadLimit = 1024 * 1024;
+const photoLimit = 5 * 1024 * 1024;
 const memberLimit = 8000;
 const memberId = /^[a-zA-Z0-9_-]{1,100}$/;
+const photoId = /^[a-f0-9-]{36}$/;
+const photoKeyPattern = /^photos\/[a-zA-Z0-9_-]{1,100}\/[a-f0-9-]{36}$/;
 const adminCookie = "__Host-nep-nha-admin";
 const sessionSeconds = 8 * 60 * 60;
 const attemptWindowSeconds = 10 * 60;
@@ -46,6 +49,43 @@ async function readJson(request, limit) {
   } finally {
     reader.releaseLock();
   }
+}
+
+async function readImage(request) {
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return { status: 415 };
+  if (Number(request.headers.get("content-length")) > photoLimit) return { status: 413 };
+  if (!request.body) return { status: 400 };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > photoLimit) {
+        await reader.cancel().catch(() => {});
+        return { status: 413 };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const data = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    data.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const valid = type === "image/jpeg"
+    ? data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff
+    : type === "image/png"
+      ? data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47
+      : data[0] === 0x52 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x46 &&
+        data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42 && data[11] === 0x50;
+  return valid && bytes ? { data, type } : { status: 400 };
 }
 
 async function digest(text) {
@@ -154,21 +194,59 @@ function validateTree(input) {
   let root;
   for (const entry of input) {
     if (!entry || typeof entry.name !== "string" || typeof entry.id !== "string" ||
-      !memberId.test(entry.id) || children.has(entry.id)) return null;
+      !memberId.test(entry.id) || children.has(entry.id) ||
+      (entry.spouseIds !== undefined && (!Array.isArray(entry.spouseIds) ||
+        entry.spouseIds.some((id) => typeof id !== "string" || !memberId.test(id)) ||
+        new Set(entry.spouseIds).size !== entry.spouseIds.length || entry.spouseIds.includes(entry.id)))) return null;
     const name = entry.name.trim().replace(/\s+/g, " ");
     if (!name || name.length > 100) return null;
+    for (const field of ["birthDate", "deathDate", "deathDateLunar", "birthPlace", "bio"]) {
+      if (entry[field] !== undefined && typeof entry[field] !== "string") return null;
+    }
+    if (entry.deathDateLunar) {
+      const lunarDate = /^(\d{2})\/(\d{2})$/.exec(entry.deathDateLunar);
+      if (!lunarDate || Number(lunarDate[1]) < 1 || Number(lunarDate[1]) > 30 ||
+        Number(lunarDate[2]) < 1 || Number(lunarDate[2]) > 12) return null;
+    }
+    if (entry.deathDateLunarLeap !== undefined && typeof entry.deathDateLunarLeap !== "boolean") return null;
+    if (entry.deathDateLunarLeap && !entry.deathDateLunar) return null;
+    for (const field of ["birthDate", "deathDate"]) {
+      if (entry[field] && !/^(?:\d{4}|\d{4}-\d{2}-\d{2})$/.test(entry[field])) return null;
+      if (entry[field]?.length === 10) {
+        const [year, month, day] = entry[field].split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+      }
+    }
+    if ((entry.birthPlace?.length ?? 0) > 120 || (entry.bio?.length ?? 0) > 1000 ||
+      (entry.photoKey !== undefined && entry.photoKey !== null &&
+        (typeof entry.photoKey !== "string" || !photoKeyPattern.test(entry.photoKey)))) return null;
     if (entry.parentId === null) {
       if (root !== undefined) return null;
       root = entry.id;
     } else if (typeof entry.parentId !== "string" || !memberId.test(entry.parentId)) {
       return null;
     }
-    members.push({ id: entry.id, name, parentId: entry.parentId });
+    const member = {
+      id: entry.id,
+      name,
+      parentId: entry.parentId,
+      spouseIds: entry.spouseIds ?? []
+    };
+    for (const field of ["birthDate", "deathDate", "deathDateLunar", "birthPlace", "bio", "photoKey"]) {
+      if (entry[field]) member[field] = field === "birthPlace" ? entry[field].trim() : entry[field];
+    }
+    if (entry.deathDateLunar) member.deathDateLunarLeap = entry.deathDateLunarLeap ?? false;
+    members.push(member);
     children.set(entry.id, []);
   }
   if (root === undefined) return null;
 
+  const memberById = new Map(members.map((member) => [member.id, member]));
   for (const member of members) {
+    for (const spouseId of member.spouseIds) {
+      if (!memberById.get(spouseId)?.spouseIds.includes(member.id)) return null;
+    }
     if (member.parentId === null) continue;
     const siblings = children.get(member.parentId);
     if (!siblings) return null;
@@ -190,6 +268,7 @@ async function updateTree(request, env) {
   }
   const members = validateTree(data.members);
   if (!members || (!members.length && data.revision === 0)) return json({ error: "invalid_tree" }, 400);
+  const previous = await env.DB.prepare("SELECT members_json FROM family_tree WHERE id = 1").first();
   const snapshot = JSON.stringify(members);
   const updated = data.revision === 0
     ? await env.DB.prepare(
@@ -200,7 +279,75 @@ async function updateTree(request, env) {
     ).bind(snapshot, data.revision).run();
 
   if (updated.meta.changes !== 1) return json({ error: "conflict" }, 409);
+  if (env.PHOTOS && previous) {
+    const retained = new Set(members.map((member) => member.photoKey).filter(Boolean));
+    for (const member of JSON.parse(previous.members_json)) {
+      if (member.photoKey && !retained.has(member.photoKey)) {
+        try {
+          await env.PHOTOS.delete(member.photoKey);
+        } catch (error) {
+          console.error("Could not remove obsolete family photo", error);
+        }
+      }
+    }
+  }
   return json({ revision: data.revision + 1, members, canEdit: true });
+}
+
+async function uploadPhoto(request, env, id) {
+  if (!memberId.test(id) || !sameOrigin(request) || !await canEditTree(request, env)) {
+    return json({ error: "forbidden" }, 403);
+  }
+  if (!env.PHOTOS) return json({ error: "unavailable" }, 503);
+  const image = await readImage(request);
+  if (image.status) return json({ error: image.status === 413 ? "too_large" : "invalid_image" }, image.status);
+  const row = await env.DB.prepare("SELECT revision, members_json FROM family_tree WHERE id = 1").first();
+  if (!row) return json({ error: "not_found" }, 404);
+  const members = JSON.parse(row.members_json);
+  const index = members.findIndex((member) => member.id === id);
+  if (index < 0) return json({ error: "not_found" }, 404);
+  const key = "photos/" + id + "/" + crypto.randomUUID();
+  const oldKey = members[index].photoKey;
+  await env.PHOTOS.put(key, image.data, { httpMetadata: { contentType: image.type } });
+  members[index] = { ...members[index], photoKey: key };
+  let updated;
+  try {
+    updated = await env.DB.prepare(
+      "UPDATE family_tree SET revision = revision + 1, members_json = ? WHERE id = 1 AND revision = ?"
+    ).bind(JSON.stringify(members), row.revision).run();
+  } catch (error) {
+    await env.PHOTOS.delete(key).catch((cleanupError) => {
+      console.error("Could not remove unreferenced family photo", cleanupError);
+    });
+    throw error;
+  }
+  if (updated.meta.changes !== 1) {
+    await env.PHOTOS.delete(key);
+    return json({ error: "conflict" }, 409);
+  }
+  if (oldKey) {
+    try {
+      await env.PHOTOS.delete(oldKey);
+    } catch (error) {
+      console.error("Could not remove replaced family photo", error);
+    }
+  }
+  return json({ revision: row.revision + 1, members, canEdit: true });
+}
+
+async function servePhoto(env, id, imageId) {
+  if (!memberId.test(id) || !photoId.test(imageId) || !env.PHOTOS) {
+    return new Response("Không tìm thấy ảnh.", { status: 404 });
+  }
+  const photo = await env.PHOTOS.get("photos/" + id + "/" + imageId);
+  if (!photo) return new Response("Không tìm thấy ảnh.", { status: 404 });
+  return new Response(photo.body, {
+    headers: {
+      "Content-Type": photo.httpMetadata?.contentType ?? "application/octet-stream",
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
 }
 
 async function serveTree(request, env) {
@@ -223,6 +370,24 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === "/api/tree") return serveTree(request, env);
     if (path === "/api/admin/session") return serveAdminSession(request, env);
+    const photoUpload = path.match(/^\/api\/photos\/([^/]+)$/);
+    if (photoUpload && request.method === "PUT") {
+      try {
+        return await uploadPhoto(request, env, photoUpload[1]);
+      } catch (error) {
+        console.error("Could not upload family photo", error);
+        return json({ error: "unavailable" }, 503);
+      }
+    }
+    const photoRead = path.match(/^\/api\/photos\/([^/]+)\/([a-f0-9-]{36})$/);
+    if (photoRead && request.method === "GET") {
+      try {
+        return await servePhoto(env, photoRead[1], photoRead[2]);
+      } catch (error) {
+        console.error("Could not load family photo", error);
+        return json({ error: "unavailable" }, 503);
+      }
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }

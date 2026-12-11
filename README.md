@@ -1,6 +1,8 @@
 # Nếp Nhà · Cây gia phả
 
-Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng và xem quan hệ cha mẹ – con. Các thay đổi được lưu vào Cloudflare D1.
+Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên, cập nhật hồ sơ (ngày sinh/mất, ngày giỗ âm lịch, nơi sinh, tiểu sử và ảnh), và liên kết vợ/chồng. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng, xem quan hệ, dòng thời gian gia đình, nhắc sinh nhật/ngày giỗ trong 30 ngày tới và in/lưu sơ đồ thành PDF. Dữ liệu cây được lưu vào Cloudflare D1; ảnh được lưu trong R2 và hiển thị công khai cùng cây.
+
+Ngày sinh và ngày mất trong hồ sơ dùng dương lịch; ngày giỗ âm lịch được nhập riêng theo dạng `DD/MM`. Nhắc dịp sắp tới chỉ hiển thị trên trang, không gửi thông báo trình duyệt hay email. Nếu ngày giỗ thuộc tháng nhuận, có thể đánh dấu tháng nhuận; năm không có tháng nhuận tương ứng sẽ dùng tháng thường cùng số.
 
 ## Thư mục dự án
 
@@ -43,16 +45,22 @@ Mở địa chỉ được Wrangler in ra, thường là `http://localhost:8787`
    npx wrangler d1 create nep-nha
    ```
 
-2. Nếu Wrangler hỏi có tự thêm cấu hình hay không, chọn **No** vì dự án đã có cấu hình. Chép ID vừa nhận vào `database_id` trong `wrangler.jsonc`. Giữ tên binding `DB`.
-3. Tạo tệp `.env.production` cạnh `wrangler.jsonc`. Trong tệp này, đặt biến `TREE_ADMIN_PASSWORD` bằng mật khẩu bạn chọn cho bản online.
-4. Tạo bảng và triển khai.
+2. Tạo R2 bucket để lưu ảnh thành viên.
+
+   ```sh
+   npx wrangler r2 bucket create nep-nha-photos
+   ```
+
+3. Nếu Wrangler hỏi có tự thêm cấu hình D1 hay không, chọn **No** vì dự án đã có cấu hình. Chép ID vừa nhận vào `database_id` trong `wrangler.jsonc`. Giữ tên binding `DB`. Binding R2 `PHOTOS` đã được khai báo sẵn.
+4. Tạo tệp `.env.production` cạnh `wrangler.jsonc`. Trong tệp này, đặt biến `TREE_ADMIN_PASSWORD` bằng mật khẩu bạn chọn cho bản online.
+5. Tạo bảng và triển khai.
 
    ```sh
    npm run db:remote
    npm run deploy -- --secrets-file .env.production
    ```
 
-5. Mở URL do Wrangler trả về. Kiểm tra cây ở chế độ xem, sau đó bấm **Quản lý cây** để kiểm tra việc mở khóa. Khi cập nhật mã ở những lần sau, chạy `npm run deploy`. [Tài liệu Cloudflare D1](https://developers.cloudflare.com/d1/get-started/) · [Quản lý biến bí mật](https://developers.cloudflare.com/workers/configuration/secrets/)
+6. Mở URL do Wrangler trả về. Kiểm tra cây ở chế độ xem, sau đó bấm **Quản lý cây** để kiểm tra việc mở khóa. Khi cập nhật mã ở những lần sau, chạy `npm run deploy`. [Tài liệu Cloudflare D1](https://developers.cloudflare.com/d1/get-started/) · [Cloudflare R2](https://developers.cloudflare.com/r2/) · [Quản lý biến bí mật](https://developers.cloudflare.com/workers/configuration/secrets/)
 
 ## Khôi phục dữ liệu từ bản sao lưu
 

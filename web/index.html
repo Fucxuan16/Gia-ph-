@@ -7,8 +7,9 @@
   <meta name="description" content="Ghi lại tên, kết nối các thế hệ và xem cây gia phả của gia đình.">
   <title>Nếp Nhà · Cây gia phả</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <script src="lunar-calendar.js?v=1" defer></script>
+  <script src="app.js?v=9" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -39,6 +40,14 @@
       <div class="stat"><span class="stat-icon ochre" data-icon="layers"></span><div class="stat-copy"><span>Thế hệ</span><strong id="generation-count">–</strong></div></div>
       <div class="stat"><span class="stat-icon clay" data-icon="branch"></span><div class="stat-copy"><span>Nhánh chính</span><strong id="branch-count">–</strong></div></div>
     </section>
+    <section class="panel upcoming-panel" id="upcoming-panel" aria-labelledby="upcoming-title" hidden>
+      <div class="form-heading">
+        <span class="form-icon" data-icon="leaf"></span>
+        <h2 id="upcoming-title">Nhắc dịp sắp tới</h2>
+      </div>
+      <p class="upcoming-empty" id="upcoming-empty"></p>
+      <ul id="upcoming-list" aria-label="Sinh nhật và ngày giỗ trong 30 ngày tới"></ul>
+    </section>
 
     <div class="workspace">
       <aside class="sidebar" aria-label="Thông tin thành viên">
@@ -59,6 +68,32 @@
           <p id="import-error" class="form-error" role="alert" hidden></p>
           <button class="primary-button" type="button" id="import-tree">Đưa cây lên trang công khai</button>
         </section>
+        <section class="panel info-panel" id="sample-info" hidden>
+          <span class="info-icon" data-icon="info"></span>
+          <div><h3>Xem từng nhánh</h3><p>Bấm dấu trừ dưới một người để thu gọn nhánh của họ.</p></div>
+        </section>
+        <section class="panel detail-panel" id="member-detail" hidden aria-labelledby="detail-name">
+          <span class="detail-label">Thành viên đang xem</span>
+          <div class="detail-person"><span class="avatar" id="detail-avatar"></span><div><h3 id="detail-name"></h3><p id="detail-generation"></p></div></div>
+          <dl>
+            <div><dt>Là con của</dt><dd id="detail-parent"></dd></div>
+            <div><dt>Con trực tiếp</dt><dd id="detail-children"></dd></div>
+            <div id="detail-spouses-row" hidden><dt>Vợ/chồng</dt><dd id="detail-spouses"></dd></div>
+            <div id="detail-birth-row" hidden><dt>Ngày sinh</dt><dd id="detail-birth"></dd></div>
+            <div id="detail-death-row" hidden><dt>Ngày mất</dt><dd id="detail-death"></dd></div>
+            <div id="detail-lunar-row" hidden><dt>Ngày giỗ âm lịch</dt><dd id="detail-lunar"></dd></div>
+            <div id="detail-place-row" hidden><dt>Nơi sinh</dt><dd id="detail-place"></dd></div>
+            <div id="detail-bio-row" hidden><dt>Tiểu sử</dt><dd id="detail-bio"></dd></div>
+          </dl>
+          <div class="detail-actions" id="detail-actions" hidden>
+            <button type="button" id="add-child"><i data-icon="plus"></i>Thêm con</button>
+            <button type="button" id="edit-member"><i data-icon="edit"></i>Sửa</button>
+            <button class="text-danger" type="button" id="delete-member"><i data-icon="trash"></i>Xóa</button>
+          </div>
+        </section>
+        <button class="primary-button" id="open-add-member" type="button" hidden>
+          <i data-icon="plus"></i>Thêm thành viên
+        </button>
         <section class="panel form-panel" id="form-panel" hidden>
           <div class="form-heading">
             <span class="form-icon" id="form-icon" data-icon="user-plus"></span>
@@ -78,24 +113,33 @@
               </div>
             </div>
             <p class="field-help" id="parent-help">Người đầu tiên sẽ là gốc của cây gia phả.</p>
+            <label class="field-label" for="birth-date">Ngày sinh</label>
+            <input id="birth-date" name="birthDate" maxlength="10" placeholder="Năm hoặc YYYY-MM-DD">
+            <p class="field-help">Nhắc sinh nhật cần có đủ ngày/tháng.</p>
+            <div id="death-date-fields" hidden>
+              <label class="field-label profile-label" for="death-date">Ngày mất (dương lịch)</label>
+              <input id="death-date" name="deathDate" maxlength="10" placeholder="Năm hoặc YYYY-MM-DD">
+              <label class="field-label profile-label" for="death-date-lunar">Ngày giỗ âm lịch</label>
+              <input id="death-date-lunar" name="deathDateLunar" maxlength="5" placeholder="DD/MM âm lịch">
+              <label class="lunar-leap-label"><input id="death-date-lunar-leap" type="checkbox"> Tháng nhuận</label>
+              <p class="field-help">Nếu năm đó không có tháng nhuận tương ứng, ngày giỗ được nhắc vào tháng thường cùng số.</p>
+            </div>
+            <label class="field-label profile-label" for="birth-place">Nơi sinh</label>
+            <input id="birth-place" name="birthPlace" maxlength="120" placeholder="Tỉnh/thành phố">
+            <label class="field-label profile-label" for="member-bio">Tiểu sử</label>
+            <textarea id="member-bio" name="bio" maxlength="1000" rows="3" placeholder="Thông tin thêm về thành viên"></textarea>
+            <label class="field-label profile-label" for="member-photo">Ảnh thành viên</label>
+            <input id="member-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+            <p class="field-help">JPG, PNG hoặc WebP; tối đa 5 MB. Ảnh hiển thị công khai cùng cây gia phả.</p>
+            <label class="remove-photo" id="remove-photo-label" hidden><input id="remove-photo" type="checkbox"> Xóa ảnh hiện tại</label>
+            <label class="field-label profile-label" for="spouse-search">Vợ/chồng</label>
+            <input id="spouse-search" type="search" autocomplete="off" placeholder="Tìm thành viên để liên kết">
+            <div class="relationship-options" id="spouse-results" aria-label="Danh sách vợ hoặc chồng"></div>
+            <p class="field-help">Có thể chọn nhiều người. Quan hệ được hiển thị ở hồ sơ thành viên.</p>
             <p id="form-error" class="form-error" role="alert" hidden></p>
             <button class="primary-button" type="submit" id="save-member"><i data-icon="plus" id="submit-icon"></i><span id="submit-text">Thêm vào cây</span></button>
             <button class="cancel-button" type="button" id="cancel-edit" hidden>Hủy chỉnh sửa</button>
           </form>
-        </section>
-        <section class="panel info-panel" id="sample-info" hidden>
-          <span class="info-icon" data-icon="info"></span>
-          <div><h3>Xem từng nhánh</h3><p>Bấm dấu trừ dưới một người để thu gọn nhánh của họ.</p></div>
-        </section>
-        <section class="panel detail-panel" id="member-detail" hidden aria-labelledby="detail-name">
-          <span class="detail-label">Thành viên đang xem</span>
-          <div class="detail-person"><span class="avatar" id="detail-avatar"></span><div><h3 id="detail-name"></h3><p id="detail-generation"></p></div></div>
-          <dl><div><dt>Là con của</dt><dd id="detail-parent"></dd></div><div><dt>Con trực tiếp</dt><dd id="detail-children"></dd></div></dl>
-          <div class="detail-actions" id="detail-actions" hidden>
-            <button type="button" id="add-child"><i data-icon="plus"></i>Thêm con</button>
-            <button type="button" id="edit-member"><i data-icon="edit"></i>Sửa</button>
-            <button class="text-danger" type="button" id="delete-member"><i data-icon="trash"></i>Xóa</button>
-          </div>
         </section>
       </aside>
 
@@ -110,6 +154,7 @@
             <input id="tree-search" type="search" autocomplete="off" aria-label="Tìm thành viên trong sơ đồ" placeholder="Tìm thành viên..." aria-controls="tree-results" aria-describedby="chart-description" disabled>
             <div id="tree-results" class="menu results" hidden aria-label="Kết quả tìm thành viên"></div>
           </div>
+          <button type="button" class="secondary-button print-button" id="print-tree">In / Lưu PDF</button>
         </div>
         <div class="chart-body">
           <div id="tree-viewport" class="tree-viewport" tabindex="0" aria-label="Sơ đồ gia phả có thể cuộn">
@@ -130,6 +175,15 @@
         </div>
       </section>
     </div>
+    <section class="panel temple-panel" aria-labelledby="temple-title">
+      <div class="form-heading">
+        <span class="form-icon" data-icon="map-pin"></span>
+        <h2 id="temple-title">Nhà thờ tổ họ Phùng</h2>
+      </div>
+      <p class="temple-intro">Địa chỉ mẫu tham khảo:</p>
+      <address class="temple-address">Thôn Phùng Gia, xã Gia Hòa, huyện An Lộc, tỉnh Phú Thọ</address>
+      <p class="temple-note">Địa chỉ minh họa, vui lòng thay bằng địa chỉ thực tế của gia đình.</p>
+    </section>
     <footer class="page-footer"><i data-icon="leaf"></i><span>Nếp Nhà</span></footer>
   </main>
   <dialog class="dialog-panel" id="admin-dialog" aria-labelledby="admin-dialog-title">
