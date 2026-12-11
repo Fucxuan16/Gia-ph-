@@ -1,8 +1,30 @@
 # Nếp Nhà · Cây gia phả
 
-Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên, cập nhật hồ sơ (ngày sinh/mất, ngày giỗ âm lịch, nơi sinh, tiểu sử và ảnh), và liên kết vợ/chồng. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng, xem quan hệ, dòng thời gian gia đình, nhắc sinh nhật/ngày giỗ trong 30 ngày tới và in/lưu sơ đồ thành PDF. Dữ liệu cây được lưu vào Cloudflare D1; ảnh được lưu trong R2 và hiển thị công khai cùng cây.
+Nếp Nhà là ứng dụng để nhiều người xem cùng một cây gia phả. Người xem có thể chọn một người để xem riêng nhánh hoặc tra quan hệ giữa hai người. Người quản lý mở khóa bằng mật khẩu để thêm, sửa hoặc xóa thành viên, cập nhật hồ sơ (ngày sinh/mất, ngày giỗ âm lịch, nơi sinh, tiểu sử và ảnh), và liên kết vợ/chồng. Trang có tìm tên không dấu, thu gọn nhánh, thu phóng, xem quan hệ, dòng thời gian gia đình, nhắc sinh nhật/ngày giỗ trong 30 ngày tới và in/lưu sơ đồ thành PDF. Dữ liệu cây được lưu vào Cloudflare D1; ảnh được lưu trong R2 và hiển thị công khai cùng cây.
 
 Ngày sinh và ngày mất trong hồ sơ dùng dương lịch; ngày giỗ âm lịch được nhập riêng theo dạng `DD/MM`. Nhắc dịp sắp tới chỉ hiển thị trên trang, không gửi thông báo trình duyệt hay email. Nếu ngày giỗ thuộc tháng nhuận, có thể đánh dấu tháng nhuận; năm không có tháng nhuận tương ứng sẽ dùng tháng thường cùng số.
+
+## Bản học phần · buổi thi 12/12/2026
+
+Cập nhật hồ sơ ngày 05/12/2026 cho buổi thi thứ Bảy 12/12/2026. Dùng Node.js 22.13 trở lên, khuyến nghị Node 24. Các lệnh kiểm tra và demo dùng thư viện chuẩn của Node, không cần tài khoản cloud.
+
+```sh
+npm run check
+npm test
+npm run demo
+```
+
+Mở đúng địa chỉ loopback mà terminal in ra và lấy mật khẩu demo của lần chạy ngay tại terminal. Cây demo nằm trong SQLite bộ nhớ, gồm 8 người hư cấu. Khởi động lại để trả cây về trạng thái ban đầu. Nếu cổng 8788 đang bận, dùng `npm run demo -- 8789`.
+
+| Cần tìm | Tài liệu |
+|---|---|
+| Đề tài, user story và nghiệm thu | [PROJECT](docs/PROJECT.md), [RELEASE](docs/RELEASE.md) |
+| WBS, kế hoạch gốc và tiến độ | [PLAN](docs/PLAN.md), [LOG](docs/LOG.md) |
+| Kiến trúc, dữ liệu và nguồn | [DESIGN](docs/DESIGN.md), [SOURCES](docs/SOURCES.md) |
+| Rủi ro, kiểm thử và bằng chứng | [RISKS](docs/RISKS.md), [TEST-REPORT](docs/TEST-REPORT.md), [evidence](docs/evidence/) |
+| Kịch bản thi và câu hỏi thường gặp | [DEMO](docs/DEMO.md) |
+
+Kho nộp là [Fucxuan16/Gia-ph-](https://github.com/Fucxuan16/Gia-ph-). Chép link commit chốt khi gửi bài để người chấm mở đúng mã và hồ sơ. Báo cáo cá nhân và slide được nộp qua kênh học phần. Git bundle lưu tag ứng viên `v1.0.0-rc.1`. Danh sách bàn giao và lệnh chạy nằm trong [RELEASE](docs/RELEASE.md) và [DEMO](docs/DEMO.md).
 
 ## Thư mục dự án
 
@@ -19,10 +41,9 @@ Nep-Nha-Project/
 └── wrangler.jsonc     Cấu hình Cloudflare Workers và D1
 ```
 
-
 ## Chạy trên máy
 
-Cần Node.js 22 trở lên và npm. Mở terminal trong thư mục dự án.
+Cần Node.js 22.13 trở lên và npm. Mở terminal trong thư mục dự án. Các lệnh chạy ứng dụng dùng Wrangler với cơ sở dữ liệu local lưu trên đĩa.
 
 ```sh
 npm ci

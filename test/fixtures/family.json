@@ -1,0 +1,10 @@
+[
+  { "id": "lan", "name": "Phạm Thị Lan", "parentId": null },
+  { "id": "an", "name": "Phạm Minh An", "parentId": "lan" },
+  { "id": "ha", "name": "Phạm Thanh Hà", "parentId": "lan" },
+  { "id": "duc", "name": "Phạm Anh Đức", "parentId": "lan" },
+  { "id": "ly", "name": "Lê Ngọc Ly", "parentId": "an" },
+  { "id": "khoi", "name": "Lê Minh Khôi", "parentId": "an" },
+  { "id": "binh", "name": "Nguyễn Hà Bình", "parentId": "ha" },
+  { "id": "trang", "name": "Phạm Hoài Trang", "parentId": "duc" }
+]
