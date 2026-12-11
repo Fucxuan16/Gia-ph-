@@ -8,7 +8,8 @@ import { openLocalD1 } from "../scripts/local-d1.mjs";
 const origin = "http://127.0.0.1:8788";
 const route = "/api/tree";
 const session = "/api/admin/session";
-const fixture = JSON.parse(await readFile(new URL("fixtures/family.json", import.meta.url), "utf8"));
+const fixture = JSON.parse(await readFile(new URL("fixtures/family.json", import.meta.url), "utf8"))
+  .map((member) => ({ ...member, spouseIds: member.spouseIds ?? [] }));
 
 function setup(t) {
   const DB = openLocalD1();
@@ -151,7 +152,8 @@ test("TC15 — bộ dữ liệu tổng hợp 500 người đọc và ghi đúng"
   const members = Array.from({length: 500}, (_, index) => ({
     id: "m-" + index,
     name: "Thành viên mô phỏng " + index,
-    parentId: index === 0 ? null : "m-" + Math.floor((index - 1) / 3)
+    parentId: index === 0 ? null : "m-" + Math.floor((index - 1) / 3),
+    spouseIds: []
   }));
   const headers = await admin();
   const then = performance.now();
