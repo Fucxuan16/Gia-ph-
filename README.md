@@ -117,6 +117,23 @@ Bảng ghi những thay đổi có kết quả kiểm chứng hoặc có bằng 
 | Tuần 4 · 11/12/2026 | Bổ sung hồ sơ, ảnh, liên kết vợ/chồng và nhắc dịp, sau đó gộp mã | [`0cd0bcd`](https://github.com/Fucxuan16/Gia-Pha/commit/0cd0bcdb127fc2c9009d5c5b04be0ebe21544576), [`dba6f5e`](https://github.com/Fucxuan16/Gia-Pha/commit/dba6f5e9c3d5fce66c38fb3dacd48db55a2dcc8d) | **Chưa đạt trên giao diện.** Sau khi gộp mã, tra quan hệ và xem riêng nhánh bị mất. | Khôi phục hai thao tác và kiểm tra lại trên trình duyệt. |
 | Ngày thi · 12/12/2026 | Chạy lại kiểm thử và cập nhật tiến độ | [`e9acecc`](https://github.com/Fucxuan16/Gia-Pha/commit/e9acecc371a704400f55d5d46bf9eea9a5d41ab0) (cập nhật tiến độ trong README) | **Đạt 23/23 ca tự động** theo bảng tiến độ. Còn DEF04 (mất tra quan hệ trên giao diện) và DEF05 (vẫn lưu được ngày mất trước ngày sinh). | Ghi rõ lỗi còn mở và gửi link commit tương ứng với bản bàn giao. |
 
+## User story và tiêu chí chấp nhận
+
+**Must** là yêu cầu bắt buộc. **Should** là yêu cầu nên có.
+
+| Mã | Ưu tiên | User story | Tiêu chí chấp nhận |
+|---|---|---|---|
+| US01 | Must | Là người xem, tôi muốn mở cây gia phả mà không cần nhập mật khẩu để tra cứu thông tin người thân. | Khách xem được cây và không có quyền sửa. Khi chọn một thành viên, hệ thống hiển thị cha hoặc mẹ và số con. |
+| US02 | Must | Là người xem, tôi muốn tìm tên không dấu để nhanh chóng đến đúng người trên cây. | Khi chọn kết quả tìm kiếm, hệ thống hiển thị người đó và mở nhánh chứa họ nếu nhánh đang thu gọn. |
+| US03 | Must | Là người quản lý, tôi muốn mở khóa bằng mật khẩu và thoát khi làm xong để kiểm soát quyền chỉnh sửa. | Mật khẩu đúng cấp quyền sửa. Mật khẩu sai không cấp quyền. Khi thoát, phiên quản lý hết hiệu lực. |
+| US04 | Must | Là người quản lý, tôi muốn tạo người gốc, thêm con và sửa tên để cập nhật cây gia phả. | Cây có tối đa một người gốc, mỗi thành viên có mã riêng và thay đổi đã lưu vẫn hiển thị sau khi tải lại trang. |
+| US05 | Must | Là người quản lý, tôi muốn xác nhận trước khi xóa một người hoặc một nhánh để tránh mất dữ liệu do thao tác nhầm. | Bấm **Hủy** giữ nguyên cây. Bấm **Xác nhận** xóa người được chọn và các hậu duệ thuộc nhánh đó. |
+| US06 | Must | Là người quản lý, tôi muốn biết khi người khác đã lưu trước tôi để tránh ghi đè thay đổi của họ. | Khi hai lượt lưu dùng cùng phiên bản cây, chỉ lượt đầu thành công. Lượt sau nhận thông báo xung đột và có thể tải lại cây mới nhất. |
+| US07 | Should | Là người chấm, tôi muốn chạy bản demo với dữ liệu hư cấu để tự kiểm tra các thao tác mà không cần tài khoản cloud. | Có hướng dẫn chạy kiểm thử và demo. Demo chạy trên máy cục bộ, có cây mẫu và in mật khẩu quản lý ra terminal. |
+| US08 | Should | Là người xem, tôi muốn tra quan hệ giữa hai thành viên để biết họ có quan hệ họ hàng như thế nào. | Khi chọn hai người, hệ thống hiển thị quan hệ trực hệ, cha hoặc mẹ chung, hoặc tổ tiên chung gần nhất và đường dẫn tương ứng. |
+| US09 | Should | Là người xem, tôi muốn xem riêng một nhánh để dễ theo dõi các thế hệ trong nhánh đó. | Hệ thống chỉ hiển thị người đầu nhánh và hậu duệ, đồng thời giữ nguyên số đời. Người xem có thể quay lại toàn cây hoặc tìm người ở nhánh khác. |
+
+**Tình trạng nghiệm thu:** US08 và US09 đã được thử ngày 05/12/2026. Hai chức năng cần được khôi phục và kiểm thử lại trên giao diện sau lần gộp mã ngày 11/12/2026.
 
 
 ### Rủi ro dự đoán
