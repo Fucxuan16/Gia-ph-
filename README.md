@@ -93,9 +93,30 @@ npx wrangler d1 execute DB --remote --file "duong-dan/toi/khoi-phuc.sql"
 
 Câu lệnh khôi phục nạp dữ liệu khi bảng gia phả chưa có bản ghi. Với cơ sở dữ liệu chạy thử trên máy, dùng `npm run db:local` và đổi `--remote` thành `--local`.
 
-Tuần	Công việc chính	Kết quả thực tế (tóm tắt)
-Tuần 1 (04–10/12)	Phạm vi, user story, WBS, rủi ro	Hồ sơ vào repo 04/12; có thông báo thi 12/12 nên dồn việc lên trước
-Tuần 2 (11–17/12)	Thiết kế, demo, thử màn hình hẹp	Làm hồ sơ, ảnh, lịch âm 11/12; phát hiện mất tra quan hệ
-Tuần 3 (18–24/12)	Kiểm thử, sửa lỗi, xin phản hồi	23/23 ca đạt; còn 2 lỗi mở; chưa có phản hồi độc lập
-Tuần 4 (25–31/12)	Nghiệm thu, báo cáo, slide, diễn tập	Báo cáo và slide xong 12/12; chưa diễn tập bấm giờ
-Ngày thi 12/12	Nộp, thuyết trình, demo	Để trống, điền sau buổi thi
+### Kế hoạch theo tuần
+
+Kế hoạch gốc lập ngày 04/12/2026, tổng 40 giờ dự kiến cho một sinh viên. Do ngày thi là 12/12/2026, các việc của tuần 2–4 được kéo lên trước ngày thi. Cột cuối ghi theo nhật ký Git và hồ sơ trong repo đến hết ngày 12/12/2026.
+
+| Tuần / thời gian | Công việc và mục tiêu tự đặt | Đầu ra dự kiến | Thời lượng / phụ thuộc | Kết quả thực tế và điều chỉnh |
+|---|---|---|---|---|
+| **Tuần 1**<br>04/12 – 10/12 | Chốt phạm vi và lý do chọn đề tài (so sánh 3 phương án). Viết user story và tiêu chí chấp nhận. Lập WBS, sổ rủi ro, nhật ký thay đổi. | PROJECT, PLAN, RISKS, LOG trong Git. Ma trận yêu cầu có ca kiểm chứng cho mọi tiêu chí Must. | 9 giờ (W1.1–W1.3).<br>Phụ thuộc: nguyên mẫu làm ngày 20–21/11. | 04/12: đưa hồ sơ vào repo. 05/12: có thông báo thi 12/12 nên dồn nghiệm thu, diễn tập lên trước ngày thi; thêm tra quan hệ và xem riêng nhánh (20 ca tự động đạt).<br>Giờ thực tế: [  ] giờ. |
+| **Tuần 2**<br>11/12 – 17/12 | Mô tả mô hình cây và kiến trúc. Soát cấu hình, tái dựng demo từ bản sạch. Thử giao diện màn hình hẹp. | DESIGN, sơ đồ kiến trúc và API. Demo chạy ở localhost. Ghi trình duyệt, kích thước và kết quả thử. | 10 giờ (W2.1–W2.3).<br>Phụ thuộc: W1.2 (yêu cầu). | DESIGN và demo độc lập đã có từ 04/12. 11/12: thêm hồ sơ thành viên, ảnh, vợ/chồng, lịch âm, nhắc dịp. 12/12: chụp giao diện desktop và 390 px, không cuộn ngang. Điều chỉnh: phát hiện tra quan hệ và xem nhánh bị mất sau lần gộp mã 11/12, cần khôi phục.<br>Giờ thực tế: [  ] giờ. |
+| **Tuần 3**<br>18/12 – 24/12 | Kiểm thử dữ liệu, quyền và xung đột revision. Phân loại, sửa lỗi và kiểm tra lại. Xin một người dùng thử 3 thao tác và ghi phản hồi. | Log kiểm thử chạy lại được. Danh sách lỗi có bước tái hiện. Biên bản phản hồi người dùng. | 10 giờ (W3.1–W3.2).<br>Phụ thuộc: demo chạy được (W2.2). | Làm sớm hơn kế hoạch: 04/12 và 05/12 đạt 15 rồi 20 ca; 12/12 chạy lại 23/23 ca đạt. Lỗi còn mở: ngày mất trước ngày sinh vẫn lưu được (DEF05), mất tra quan hệ trên giao diện (DEF04). Chưa có phản hồi người dùng độc lập. |
+| **Tuần 4**<br>25/12 – 31/12 | Tự nghiệm thu và kiểm tra repo mở được cho người chấm. Hoàn thiện báo cáo, slide, kịch bản demo. Diễn tập có bấm giờ. Dành giờ dự phòng. | Repo hoặc tag chốt. Báo cáo, slide thuyết trình, kịch bản demo 7 phút. | 11 giờ (W4.1–W4.3).<br>Phụ thuộc: kết quả kiểm thử tuần 3. | Dồn lên trước 12/12: báo cáo 26 trang và bộ slide hoàn thành ngày 12/12. Chưa làm: diễn tập có bấm giờ, xác nhận quyền truy cập repo của người chấm. |
+| **Ngày thi theo kế hoạch**<br>12/12/2026 | Nộp toàn bộ dự án, báo cáo; thuyết trình và demo. | Repo/phiên bản chốt, hồ sơ/log, báo cáo, tài liệu trình bày. | Theo lịch thi học phần. | [  ] . |
+
+### Rủi ro dự đoán
+
+Mức độ là đánh giá chủ quan của kế hoạch cá nhân, chưa tính theo xác suất và tác động. Các rủi ro R01–R08 được lập ngày 04/12/2026; R09 bổ sung ngày 12/12/2026 vì đã xảy ra thật.
+
+| Mã | Rủi ro | Dấu hiệu | Mức | Ứng phó và cách kiểm tra |
+|---|---|---|---|---|
+| R01 | Công bố tên và quan hệ thật thiếu chủ đích | Dữ liệu thật xuất hiện trong Git, ảnh hoặc URL demo | Cao | Chỉ dùng dữ liệu hư cấu khi kiểm thử và thuyết trình. Rà tệp theo tag trước khi cấp quyền xem repo. |
+| R02 | Quyền quản lý chỉ dựa vào một mật khẩu chung | Nhiều người biết mật khẩu, thử sai lặp lại | Cao | Mật khẩu là secret theo môi trường, cookie có hạn 8 giờ, giới hạn 6 lần thử mỗi 10 phút. Khi mở rộng cần tài khoản riêng và lịch sử sửa. Ca TC03–06, TC11–13. |
+| R03 | Hai người lưu gần như cùng lúc | Giao diện báo lỗi 409 hoặc đang mở bản cũ | Cao | Ghi có điều kiện theo revision, tải lại cây trước khi nhập lại. Ca TC08. |
+| R04 | Xóa nhầm cả nhánh hậu duệ | Nhánh có nhiều người, người bấm chưa đọc số lượng | Cao | Đếm hậu duệ, yêu cầu xác nhận, có bản sao lưu riêng. Ca TC10, UI05. |
+| R05 | Mạng hoặc cloud gián đoạn khi thi | URL không vào được, thiếu quyền hoặc binding | Cao | Dùng demo localhost với SQLite trong bộ nhớ; kiểm tra bản online ở chế độ đọc trước ngày thi. |
+| R06 | Cây lớn khó dùng | Vẽ chậm, tên tràn, khó chọn nút | Trung bình | Thu gọn nhánh và tìm người. Đã kiểm 500 người qua API; cần đo trên trình duyệt và thiết bị thật. |
+| R07 | Bằng chứng tiến độ học phần thiếu diễn tiến | Chỉ có một lần tải lên, thiếu ngày | Cao | Giữ lịch sử commit, ghi nhật ký theo ngày, lưu Git bundle. |
+| R08 | Người dùng chung địa chỉ IP bị khóa đăng nhập | Nhiều người cùng bị chặn trong cửa sổ thử | Trung bình | Demo tách môi trường; ghi nhận là hạn chế, cân nhắc tài khoản theo từng người. |
+| R09 | Mất chức năng khi gộp nhánh mã nguồn | Chức năng có trong tài liệu và test nhưng không còn trên giao diện (đã xảy ra với tra quan hệ và xem riêng nhánh sau commit `dba6f5e`) | Cao | Chạy lại kiểm thử và duyệt giao diện sau mỗi lần gộp; khôi phục từ commit `e580488`; thêm kiểm thử giao diện tự động. |
