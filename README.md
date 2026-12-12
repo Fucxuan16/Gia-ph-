@@ -105,6 +105,20 @@ Kế hoạch gốc lập ngày 04/12/2026, tổng 40 giờ dự kiến cho một
 | **Tuần 4**<br>7/12 – 11/12 | Tự nghiệm thu và kiểm tra repo mở được cho người chấm. Hoàn thiện báo cáo, slide, kịch bản demo. Diễn tập có bấm giờ. Dành giờ dự phòng. | Repo hoặc tag chốt. Báo cáo, slide thuyết trình, kịch bản demo 7 phút. | 11 giờ (W4.1–W4.3).<br>Phụ thuộc: kết quả kiểm thử tuần 3. | Dồn lên trước 12/12: báo cáo 26 trang và bộ slide hoàn thành ngày 12/12. Chưa làm: diễn tập có bấm giờ, xác nhận quyền truy cập repo của người chấm. |
 | **Ngày thi theo kế hoạch**<br>12/12/2026 | Nộp toàn bộ dự án, báo cáo; thuyết trình và demo. | Repo/phiên bản chốt, hồ sơ/log, báo cáo, tài liệu trình bày. | Theo lịch thi học phần. |  |
 
+### Mốc phát triển qua Git
+
+Bảng ghi những thay đổi có kết quả kiểm chứng hoặc có bằng chứng đi kèm. Số tuần theo kế hoạch học phần, ngày theo thời điểm thực hiện ghi trong hồ sơ. Xem [lịch sử Git đầy đủ](https://github.com/Fucxuan16/Gia-Pha/commits/main/) và [nhật ký dự án](docs/LOG.md).
+
+| Tuần / ngày | Mục tiêu hoặc thay đổi | Commit/PR/tag | Kết quả kiểm chứng | Quyết định tiếp theo |
+|---|---|---|---|---|
+| Tuần 1 · 20–21/11/2026 | Khởi tạo nguyên mẫu, lưu cây bằng D1, bổ sung phiên quản lý và phông tiếng Việt | `59ddecd`, `acffb03`, `43beb38`, `55bf55b` ([mã gốc trong nhật ký](docs/LOG.md)) | Có nguyên mẫu. Chưa có kết quả kiểm thử tự động tại mốc này. | Dựng demo độc lập và kiểm thử quyền sửa cây. |
+| Tuần 2 · 04/12/2026 | Hoàn thiện thiết kế, dựng demo localhost và bổ sung kiểm thử API | [`93dfa33`](https://github.com/Fucxuan16/Gia-Pha/commit/93dfa33f193dea259f3f2a37d3d3156c17dbbba4), tag `v1.0.0-rc.1` trong Git bundle | **Đạt 15/15 ca API.** Có [log kiểm thử](docs/evidence/2026-12-04-api.txt) và [ảnh demo](docs/evidence/2026-12-04-demo.jpg). | Dùng demo localhost để kiểm lại trước ngày thi. |
+| Tuần 3 · 05/12/2026 | Bổ sung tra quan hệ và xem riêng nhánh, kiểm thử logic và giao diện | [`e580488`](https://github.com/Fucxuan16/Gia-Pha/commit/e58048859bed28dc6782951a365fc5861e8ef1ca) | **Đạt 20/20 ca tự động.** Ghi kết quả ba tình huống giao diện desktop trong [báo cáo kiểm thử](docs/TEST-REPORT.md). | Đưa thao tác tra tổ tiên chung vào kịch bản demo. |
+| Tuần 4 · 11/12/2026 | Bổ sung hồ sơ, ảnh, liên kết vợ/chồng và nhắc dịp, sau đó gộp mã | [`0cd0bcd`](https://github.com/Fucxuan16/Gia-Pha/commit/0cd0bcdb127fc2c9009d5c5b04be0ebe21544576), [`dba6f5e`](https://github.com/Fucxuan16/Gia-Pha/commit/dba6f5e9c3d5fce66c38fb3dacd48db55a2dcc8d) | **Chưa đạt trên giao diện.** Sau khi gộp mã, tra quan hệ và xem riêng nhánh bị mất. | Khôi phục hai thao tác và kiểm tra lại trên trình duyệt. |
+| Ngày thi · 12/12/2026 | Chạy lại kiểm thử và cập nhật tiến độ | [`e9acecc`](https://github.com/Fucxuan16/Gia-Pha/commit/e9acecc371a704400f55d5d46bf9eea9a5d41ab0) (cập nhật tiến độ trong README) | **Đạt 23/23 ca tự động** theo bảng tiến độ. Còn DEF04 (mất tra quan hệ trên giao diện) và DEF05 (vẫn lưu được ngày mất trước ngày sinh). | Ghi rõ lỗi còn mở và gửi link commit tương ứng với bản bàn giao. |
+
+
+
 ### Rủi ro dự đoán
 
 Mức độ là đánh giá chủ quan của kế hoạch cá nhân, chưa tính theo xác suất và tác động. Các rủi ro R01–R08 được lập ngày 04/12/2026; R09 bổ sung ngày 12/12/2026 vì đã xảy ra thật.
