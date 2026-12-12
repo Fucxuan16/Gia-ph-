@@ -92,3 +92,10 @@ npx wrangler d1 execute DB --remote --file "duong-dan/toi/khoi-phuc.sql"
 ```
 
 Câu lệnh khôi phục nạp dữ liệu khi bảng gia phả chưa có bản ghi. Với cơ sở dữ liệu chạy thử trên máy, dùng `npm run db:local` và đổi `--remote` thành `--local`.
+
+Tuần	Công việc chính	Kết quả thực tế (tóm tắt)
+Tuần 1 (04–10/12)	Phạm vi, user story, WBS, rủi ro	Hồ sơ vào repo 04/12; có thông báo thi 12/12 nên dồn việc lên trước
+Tuần 2 (11–17/12)	Thiết kế, demo, thử màn hình hẹp	Làm hồ sơ, ảnh, lịch âm 11/12; phát hiện mất tra quan hệ
+Tuần 3 (18–24/12)	Kiểm thử, sửa lỗi, xin phản hồi	23/23 ca đạt; còn 2 lỗi mở; chưa có phản hồi độc lập
+Tuần 4 (25–31/12)	Nghiệm thu, báo cáo, slide, diễn tập	Báo cáo và slide xong 12/12; chưa diễn tập bấm giờ
+Ngày thi 12/12	Nộp, thuyết trình, demo	Để trống, điền sau buổi thi
